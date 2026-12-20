@@ -1,54 +1,42 @@
-# ResolveAI – AI-Powered Customer Support Platform
+# Orvexa — Modern, intelligent communication
 
-ResolveAI is a multilingual AI-powered customer support platform designed to make handling customer complaints easier and faster.
+Orvexa is a multilingual AI-powered customer support SaaS platform built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, and Zod.
 
-It helps businesses manage customer requests, understand their problems and provide better support with the help of AI.
+## Supported Languages
 
-## About the Project
+- **English** (`en`)
+- **Tamil** (`ta` — தமிழ்)
+- **Hindi** (`hi` — हिन्दी)
+- **German** (`de` — Deutsch)
+- **French** (`fr` — Français)
 
-Customers can submit their complaints through the platform, and AI helps understand their issues, identify the type of complaint and suggest suitable responses.
-
-The platform also provides a dashboard where support teams can view, manage and track customer requests in one place.
+Translation dictionaries live in `messages/` (`en.json`, `ta.json`, `hi.json`, `de.json`, `fr.json`) with RTL-ready locale configuration in `src/lib/i18n/`.
 
 ## Key Features
 
-- **Multilingual Support:** Understand and handle customer complaints in different languages.
-- **AI Complaint Analysis:** Identify the type of issue and understand customer sentiment.
-- **Priority Management:** Help support teams identify important complaints.
-- **Smart Response Suggestions:** Generate helpful replies using AI.
-- **Ticket Management:** Create, update and track customer complaints.
-- **Admin Dashboard:** View tickets, monitor progress and manage support activities.
-- **Customer Portal:** Allow customers to submit complaints and track their status.
+- **Global Language System:** Language selector in the public navbar, auth pages, admin workspace, customer portal, and profile settings with saved preferences.
+- **Multilingual Inbox:** Detects incoming message languages, preserves original messages alongside translated views, and supports bidirectional replies.
+- **AI Reply Assistant:** Server-side suggestion endpoint (`/api/ai/suggest`) that drafts replies in the customer's preferred language, grounds against company-scoped approved policies, and flags sensitive actions for human review.
+- **Multilingual Knowledge Base:** Create articles, track untranslated content, and separate unverified machine translations from approved company policies.
+- **Language Analytics:** Metrics computed from active company records (tickets, resolution time, satisfaction, translations, and AI drafts).
+- **Customer Portal:** Submit tickets, track status updates, read translated help articles, and receive notifications in the chosen language.
 
 ## Tech Stack
 
-- Next.js
-- React
+- Next.js (App Router) & React
 - TypeScript
 - Tailwind CSS
-- shadcn/ui
-- Motion
-- Supabase
-- PostgreSQL
-- OpenAI API
-- Recharts
+- Lucide React icons & Recharts
+- React Hook Form & Zod
+- Server-side API routes (`/api/translate`, `/api/ai/suggest`)
 
-## Project Goal
+## Getting Started
 
-The main goal of ResolveAI is to reduce the time spent handling customer complaints and help businesses provide better customer support.
+```bash
+npm install
+npm run dev
+```
 
-## Current Development Status
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The project is currently under development. The initial focus is on building the frontend, creating the dashboard and adding interactive features. Backend services and AI integration will be added in the upcoming stages.
-
-## Future Improvements
-
-- Real-time ticket updates.
-- Email notifications.
-- Support for more regional languages.
-- Improved AI responses.
-- Detailed customer support analytics.
-
----
-
-**Built with the aim of making customer support smarter, faster and easier.**
+> Note: Demo workspace records use illustrative multi-tenant sample data. Production database (PostgreSQL / Supabase), real auth, and live translation/AI provider keys are structured as the next integration layer.
