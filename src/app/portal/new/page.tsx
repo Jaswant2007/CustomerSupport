@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Paperclip, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,8 +18,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { useResolveStore } from "@/hooks/use-resolve-store";
-import type { TicketCategory, TicketPriority } from "@/lib/types";
+import type {
+  SupportedLanguage,
+  TicketCategory,
+  TicketPriority,
+} from "@/lib/types";
 
 const ticketSchema = z.object({
   subject: z
@@ -35,6 +40,7 @@ const ticketSchema = z.object({
     "API & Webhooks",
   ]),
   priority: z.enum(["low", "medium", "high", "urgent"]),
+  language: z.enum(["en", "es", "fr", "de"]),
   description: z
     .string()
     .min(15, "Please describe the issue in at least 15 characters"),
@@ -44,7 +50,8 @@ type TicketFormValues = z.infer<typeof ticketSchema>;
 
 export default function NewComplaintPage() {
   const router = useRouter();
-  const { createTicket } = useResolveStore();
+  const { createTicket, activeCompany, uiLanguage, t } = useResolveStore();
+  const [attachmentName, setAttachmentName] = React.useState<string>("");
 
   const {
     register,
@@ -56,9 +63,20 @@ export default function NewComplaintPage() {
       subject: "",
       category: "Technical",
       priority: "medium",
+      language: uiLanguage,
       description: "",
     },
   });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      setAttachmentName("");
+      return;
+    }
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    setAttachmentName(`${file.name} (${sizeKb} KB)`);
+  };
 
   const onSubmit = async (data: TicketFormValues) => {
     await new Promise((r) => setTimeout(r, 250));
@@ -67,8 +85,10 @@ export default function NewComplaintPage() {
       description: data.description,
       category: data.category as TicketCategory,
       priority: data.priority as TicketPriority,
+      language: data.language as SupportedLanguage,
+      attachmentName: attachmentName || undefined,
     });
-    router.push(`/portal/tickets/${created.id}`);
+    router.push(`/portal/tickets/${created.id}?submitted=1`);
   };
 
   return (
@@ -78,15 +98,17 @@ export default function NewComplaintPage() {
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to My Tickets
+        Back to {t.nav.myTickets}
       </Link>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Submit a New Complaint</CardTitle>
+          <CardTitle className="text-lg">
+            {t.portal.newTicketBtn} — {activeCompany.name}
+          </CardTitle>
           <CardDescription>
-            Provide as much context as possible so our support team and AI
-            Copilot can resolve your issue quickly.
+            Choose your preferred reply language and describe your request. You
+            will receive a ticket reference immediately after submission.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -97,7 +119,7 @@ export default function NewComplaintPage() {
               </label>
               <Input
                 id="subject"
-                placeholder="e.g., Unable to export billing PDF for November"
+                placeholder="e.g., Unable to export billing PDF"
                 {...register("subject")}
               />
               {errors.subject && (
@@ -107,7 +129,7 @@ export default function NewComplaintPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <label htmlFor="category" className="text-xs font-medium">
                   Category
@@ -127,10 +149,23 @@ export default function NewComplaintPage() {
                   Urgency
                 </label>
                 <Select id="priority" {...register("priority")}>
-                  <option value="low">Low — General question</option>
-                  <option value="medium">Medium — Partial impact</option>
-                  <option value="high">High — Workflow blocked</option>
-                  <option value="urgent">Urgent — Production down</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="language" className="text-xs font-medium">
+                  Preferred Language
+                </label>
+                <Select id="language" {...register("language")}>
+                  {activeCompany.supportedLanguages.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {LANGUAGE_LABELS[lang]}
+                    </option>
+                  ))}
                 </Select>
               </div>
             </div>
@@ -142,12 +177,33 @@ export default function NewComplaintPage() {
               <Textarea
                 id="description"
                 rows={5}
-                placeholder="Describe what happened, expected behavior, and any relevant IDs or timestamps..."
+                placeholder="Describe what happened, expected behavior, and any relevant transaction or error references..."
                 {...register("description")}
               />
               {errors.description && (
                 <p className="text-xs text-destructive">
                   {errors.description.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="attachment" className="text-xs font-medium">
+                Attachment (optional, private signed storage)
+              </label>
+              <div className="flex items-center gap-3">
+                <Input
+                  id="attachment"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.txt,.log"
+                  onChange={handleFileChange}
+                  className="text-xs file:mr-3 file:text-xs"
+                />
+              </div>
+              {attachmentName && (
+                <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <Paperclip className="h-3 w-3" />
+                  Selected: {attachmentName}
                 </p>
               )}
             </div>
@@ -160,7 +216,7 @@ export default function NewComplaintPage() {
               </Link>
               <Button type="submit" disabled={isSubmitting} className="gap-1.5">
                 <Send className="h-3.5 w-3.5" />
-                {isSubmitting ? "Submitting..." : "Submit Complaint"}
+                {isSubmitting ? "Submitting..." : t.portal.newTicketBtn}
               </Button>
             </div>
           </form>

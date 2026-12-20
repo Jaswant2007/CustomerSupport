@@ -20,19 +20,22 @@ import { useResolveStore } from "@/hooks/use-resolve-store";
 
 export default function CustomerPortalPage() {
   const router = useRouter();
-  const { tickets } = useResolveStore();
+  const { tickets, activeCompany, t } = useResolveStore();
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
 
-  // Show tickets belonging to demo customer Marcus Vance (cust-1) plus any newly created tickets
   const myTickets = React.useMemo(() => {
     const q = search.trim().toLowerCase();
     return tickets
-      .filter((t) => t.customerId === "cust-1" || t.customerEmail === "marcus@acmecloud.io")
-      .filter((t) => {
-        if (statusFilter !== "all" && t.status !== statusFilter) return false;
+      .filter(
+        (tk) =>
+          tk.customerId === "cust-1" ||
+          tk.customerEmail === "marcus@client-org.example"
+      )
+      .filter((tk) => {
+        if (statusFilter !== "all" && tk.status !== statusFilter) return false;
         if (q) {
-          return `${t.number} ${t.subject} ${t.category}`
+          return `${tk.number} ${tk.subject} ${tk.category}`
             .toLowerCase()
             .includes(q);
         }
@@ -40,25 +43,31 @@ export default function CustomerPortalPage() {
       });
   }, [tickets, search, statusFilter]);
 
-  const openCount = myTickets.filter((t) => t.status === "open").length;
-  const pendingCount = myTickets.filter((t) => t.status === "pending").length;
-  const resolvedCount = myTickets.filter((t) => t.status === "resolved").length;
+  const intakeCount = myTickets.filter(
+    (tk) => tk.status === "submitted" || tk.status === "received"
+  ).length;
+  const inReviewCount = myTickets.filter(
+    (tk) => tk.status === "assigned" || tk.status === "waiting_for_customer"
+  ).length;
+  const resolvedCount = myTickets.filter(
+    (tk) => tk.status === "resolved"
+  ).length;
 
   return (
     <div className="mx-auto max-w-5xl p-4 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-            Customer Support Portal
+            {t.portal.title} — {activeCompany.name}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Track your active requests, view replies, or submit a new complaint.
+            {t.portal.subtitle}
           </p>
         </div>
         <Link href="/portal/new">
           <Button size="sm" className="gap-1.5">
             <PlusCircle className="h-4 w-4" />
-            Submit New Complaint
+            {t.portal.newTicketBtn}
           </Button>
         </Link>
       </div>
@@ -68,8 +77,10 @@ export default function CustomerPortalPage() {
         <Card>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground">Open Requests</p>
-              <p className="mt-1 text-2xl font-semibold">{openCount}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.portal.openRequests}
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{intakeCount}</p>
             </div>
             <FolderOpen className="h-5 w-5 text-sky-500" />
           </CardContent>
@@ -77,8 +88,10 @@ export default function CustomerPortalPage() {
         <Card>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground">In Progress</p>
-              <p className="mt-1 text-2xl font-semibold">{pendingCount}</p>
+              <p className="text-xs text-muted-foreground">
+                {t.portal.inReview}
+              </p>
+              <p className="mt-1 text-2xl font-semibold">{inReviewCount}</p>
             </div>
             <Clock className="h-5 w-5 text-amber-500" />
           </CardContent>
@@ -86,7 +99,9 @@ export default function CustomerPortalPage() {
         <Card>
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground">Resolved</p>
+              <p className="text-xs text-muted-foreground">
+                {t.portal.resolved}
+              </p>
               <p className="mt-1 text-2xl font-semibold">{resolvedCount}</p>
             </div>
             <CheckCircle2 className="h-5 w-5 text-emerald-500" />
@@ -97,14 +112,16 @@ export default function CustomerPortalPage() {
       {/* My Tickets List */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
-          <CardTitle>My Tickets ({myTickets.length})</CardTitle>
+          <CardTitle>
+            {t.nav.myTickets} ({myTickets.length})
+          </CardTitle>
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-56">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search my tickets..."
+                placeholder={t.portal.searchPlaceholder}
                 className="h-8 pl-8 text-xs"
               />
             </div>
@@ -112,12 +129,16 @@ export default function CustomerPortalPage() {
               aria-label="Filter my tickets by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 w-32 text-xs"
+              className="h-8 w-36 text-xs"
             >
-              <option value="all">All Status</option>
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="resolved">Resolved</option>
+              <option value="all">{t.portal.allStatus}</option>
+              <option value="submitted">{t.statuses.submitted}</option>
+              <option value="received">{t.statuses.received}</option>
+              <option value="assigned">{t.statuses.assigned}</option>
+              <option value="waiting_for_customer">
+                {t.statuses.waiting_for_customer}
+              </option>
+              <option value="resolved">{t.statuses.resolved}</option>
             </Select>
           </div>
         </CardHeader>
@@ -126,14 +147,14 @@ export default function CustomerPortalPage() {
           {myTickets.length === 0 ? (
             <div className="p-10 text-center space-y-3">
               <p className="text-sm font-medium text-foreground">
-                No tickets found
+                {t.portal.emptyTitle}
               </p>
               <p className="text-xs text-muted-foreground">
-                Submit a new complaint or clear your filters to see your tickets.
+                {t.portal.emptyBody}
               </p>
               <Link href="/portal/new">
                 <Button size="sm" variant="outline">
-                  Submit a Complaint
+                  {t.portal.newTicketBtn}
                 </Button>
               </Link>
             </div>
@@ -154,6 +175,10 @@ export default function CustomerPortalPage() {
                       <span className="text-xs text-muted-foreground">·</span>
                       <span className="text-xs text-muted-foreground">
                         {ticket.category}
+                      </span>
+                      <span className="text-xs text-muted-foreground">·</span>
+                      <span className="text-xs text-muted-foreground">
+                        Owner: {ticket.assigneeName}
                       </span>
                     </div>
                     <p className="text-sm font-semibold text-foreground truncate">

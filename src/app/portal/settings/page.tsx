@@ -10,43 +10,46 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { useResolveStore } from "@/hooks/use-resolve-store";
+import type { SupportedLanguage } from "@/lib/types";
 
 export default function CustomerProfileSettingsPage() {
-  const { currentUser, updateProfile } = useResolveStore();
+  const { currentUser, uiLanguage, activeCompany, updateProfile, t } =
+    useResolveStore();
   const [name, setName] = React.useState(
     currentUser.role === "customer" ? currentUser.name : "Marcus Vance"
   );
   const [email, setEmail] = React.useState(
     currentUser.role === "customer"
       ? currentUser.email
-      : "marcus@acmecloud.io"
+      : "marcus@client-org.example"
   );
-  const [company, setCompany] = React.useState(
-    currentUser.company ?? "Acme Cloud"
-  );
+  const [preferredLanguage, setPreferredLanguage] =
+    React.useState<SupportedLanguage>(uiLanguage);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({ name, email, company });
+    updateProfile({ name, email, preferredLanguage });
   };
 
   return (
     <div className="mx-auto max-w-2xl p-4 sm:p-6 space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Profile Settings
+          {t.nav.profileSettings}
         </h1>
         <p className="text-sm text-muted-foreground">
-          Manage your contact details and organization info for support tickets.
+          Manage your contact details and preferred portal & reply language.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Account Details</CardTitle>
+          <CardTitle>Account & Language Preferences</CardTitle>
           <CardDescription>
-            Updates apply immediately to your current session.
+            Changes apply immediately to your portal interface and new tickets.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -75,18 +78,26 @@ export default function CustomerProfileSettingsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="cust-company" className="text-xs font-medium">
-                Company
+              <label htmlFor="cust-lang" className="text-xs font-medium">
+                {t.portal.preferredLanguage}
               </label>
-              <Input
-                id="cust-company"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-              />
+              <Select
+                id="cust-lang"
+                value={preferredLanguage}
+                onChange={(e) =>
+                  setPreferredLanguage(e.target.value as SupportedLanguage)
+                }
+              >
+                {activeCompany.supportedLanguages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {LANGUAGE_LABELS[lang]}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <Button type="submit" size="sm">
-              Save Profile
+              Save Preferences
             </Button>
           </form>
         </CardContent>

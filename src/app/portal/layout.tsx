@@ -3,16 +3,19 @@
 import * as React from "react";
 import { LifeBuoy, PlusCircle, Settings } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/layout/app-shell";
+import { useResolveStore } from "@/hooks/use-resolve-store";
 
 export default function PortalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useResolveStore();
+
   const navItems: NavItem[] = [
-    { label: "My Tickets", href: "/portal", icon: LifeBuoy },
-    { label: "Submit Complaint", href: "/portal/new", icon: PlusCircle },
-    { label: "Profile Settings", href: "/portal/settings", icon: Settings },
+    { label: t.nav.myTickets, href: "/portal", icon: LifeBuoy },
+    { label: t.nav.submitComplaint, href: "/portal/new", icon: PlusCircle },
+    { label: t.nav.profileSettings, href: "/portal/settings", icon: Settings },
   ];
 
   return (
