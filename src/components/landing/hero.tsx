@@ -5,10 +5,9 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowRight,
-  CheckCircle2,
-  Clock,
   Copy,
   Inbox,
+  ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,21 +16,23 @@ import { Badge } from "@/components/ui/badge";
 const PREVIEW_TABS = [
   {
     id: "RES-1042",
-    customer: "Acme Cloud",
-    subject: "Duplicate invoice charge on Enterprise renewal",
-    sentiment: "Frustrated",
+    customer: "Northwind Logistics",
+    language: "English",
+    subject: "Possible duplicate invoice charge on annual renewal",
     priority: "Urgent",
+    reviewFlag: "Refund requests require team member verification",
     draft:
-      "Hi Marcus, I've verified the duplicate charge #TXN-99282 and initiated an immediate $2,400 refund...",
+      "Hi Marcus, I can help prepare this request. A team member must verify both transaction references (#TXN-99281 and #TXN-99282) in our billing ledger and approve any refund.",
   },
   {
     id: "RES-1041",
-    customer: "VanguardPay",
-    subject: "Webhook delivery failing with 502 on EU-West",
-    sentiment: "Urgent",
+    customer: "Solaris Tech",
+    language: "Spanish (translated to English)",
+    subject: "Error 502 al recibir webhooks en nuestra cuenta",
     priority: "High",
+    reviewFlag: "Reply prepared in Spanish — review before sending",
     draft:
-      "Hi Sophia, we stabilized the EU-West relay node and replayed your 14 queued webhook events...",
+      "Hola Lucia, gracias por avisarnos sobre los errores 502 en RES-1041. Un miembro de nuestro equipo técnico está revisando los registros de entrega de webhooks.",
   },
 ];
 
@@ -40,108 +41,91 @@ export function Hero() {
   const current = PREVIEW_TABS[activeIdx];
 
   return (
-    <section className="relative overflow-hidden border-b border-border/60 pt-16 pb-20 sm:pt-24 sm:pb-28">
-      {/* Subtle radial background accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(79,70,229,0.10),transparent)] dark:bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(99,102,241,0.16),transparent)]"
-      />
-
+    <section className="relative overflow-hidden border-b border-border/60 pt-14 pb-20 sm:pt-20 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground mb-6"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span>Introducing ResolveAI Resolution Copilot</span>
-          </motion.div>
-
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
+            transition={{ duration: 0.35 }}
             className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground leading-[1.12]"
           >
-            Customer support, reimagined with intelligence.
+            Customer support that keeps every conversation moving.
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
+            transition={{ duration: 0.35, delay: 0.05 }}
             className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed"
           >
-            Triage incoming complaints, detect customer sentiment in real time,
-            and ship accurate, human-grade resolutions in seconds with an
-            AI-native inbox built for modern SaaS teams.
+            Manage customer requests, bring your team into one shared inbox and
+            use AI-assisted suggestions to prepare clearer replies across
+            languages.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
+            transition={{ duration: 0.35, delay: 0.1 }}
             className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3"
           >
-            <Link href="/register" className="w-full sm:w-auto">
+            <Link href="/admin" className="w-full sm:w-auto">
               <Button size="lg" className="w-full sm:w-auto gap-2">
-                Get Started
+                Explore the workspace
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/admin" className="w-full sm:w-auto">
+            <a href="#how-it-works" className="w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                Explore Dashboard
+                See how it works
               </Button>
-            </Link>
+            </a>
           </motion.div>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Interactive Week 1 prototype · No credit card required ·{" "}
+            AI suggestions are reviewed by your team before they are sent. ·{" "}
             <Link href="/portal" className="text-primary hover:underline">
-              Try Customer Portal
+              Open Customer Portal
             </Link>
           </p>
         </div>
 
-        {/* Animated Interactive Dashboard Preview */}
+        {/* Product Workspace Preview with clear Demo Data label */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.22 }}
-          className="mt-14 rounded-xl border border-border bg-card shadow-[0_18px_50px_-15px_rgba(0,0,0,0.12)] dark:shadow-[0_18px_50px_-15px_rgba(0,0,0,0.55)] overflow-hidden"
+          transition={{ duration: 0.45, delay: 0.15 }}
+          className="mt-12 rounded-xl border border-border bg-card shadow-md overflow-hidden"
         >
-          {/* Window Chrome */}
-          <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2.5">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-2.5">
+            <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-border" />
               <span className="h-2.5 w-2.5 rounded-full bg-border" />
               <span className="h-2.5 w-2.5 rounded-full bg-border" />
+              <span className="ml-2 text-[11px] font-mono text-muted-foreground">
+                Support Inbox · Acme Cloud
+              </span>
             </div>
-            <div className="text-[11px] font-mono text-muted-foreground">
-              app.resolveai.io/admin/inbox
-            </div>
-            <Badge variant="default" className="text-[10px]">
-              Live Preview
+            <Badge variant="warning" className="text-[10px]">
+              Demo workspace – sample data
             </Badge>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
-            {/* Left Mini Inbox */}
+            {/* Left Sample Queue */}
             <div className="lg:col-span-4 p-4 space-y-2.5 bg-sidebar/50">
               <div className="flex items-center justify-between pb-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                   <Inbox className="h-3.5 w-3.5 text-primary" />
-                  Smart Inbox
+                  Support inbox
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  Click to switch
+                  Sample tickets
                 </span>
               </div>
 
@@ -152,7 +136,7 @@ export function Hero() {
                   onClick={() => setActiveIdx(idx)}
                   className={`w-full rounded-lg border p-3 text-left transition-all cursor-pointer ${
                     activeIdx === idx
-                      ? "border-primary/40 bg-primary/[0.05] shadow-2xs"
+                      ? "border-primary/40 bg-primary/[0.05]"
                       : "border-border bg-background hover:bg-accent/50"
                   }`}
                 >
@@ -170,28 +154,14 @@ export function Hero() {
                   <p className="mt-1.5 text-xs font-medium text-foreground line-clamp-1">
                     {tab.subject}
                   </p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Language: {tab.language}
+                  </p>
                 </button>
               ))}
-
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <div className="rounded-md border border-border bg-background p-2.5">
-                  <p className="text-[10px] text-muted-foreground">Avg. First Reply</p>
-                  <p className="mt-0.5 text-sm font-semibold flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-emerald-500" />
-                    14m
-                  </p>
-                </div>
-                <div className="rounded-md border border-border bg-background p-2.5">
-                  <p className="text-[10px] text-muted-foreground">CSAT Score</p>
-                  <p className="mt-0.5 text-sm font-semibold flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
-                    98.4%
-                  </p>
-                </div>
-              </div>
             </div>
 
-            {/* Right Mini AI Copilot */}
+            {/* Right Reply Suggestion Preview */}
             <div className="lg:col-span-8 p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -202,42 +172,31 @@ export function Hero() {
                     {current.subject}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="warning">Sentiment: {current.sentiment}</Badge>
-                  <Badge variant="default" className="gap-1">
-                    <Sparkles className="h-3 w-3" />
-                    Copilot Ready
-                  </Badge>
-                </div>
+                <Badge variant="outline" className="text-[11px]">
+                  {current.language}
+                </Badge>
               </div>
 
-              <div className="rounded-lg border border-primary/25 bg-primary/[0.03] p-4 space-y-3">
+              <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                <span>{current.reviewFlag}</span>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Suggested Resolution Draft
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    97% confidence
+                    Suggested reply – review before sending
                   </span>
                 </div>
-                <motion.p
-                  key={current.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.25 }}
-                  className="text-xs sm:text-sm text-foreground/90 leading-relaxed"
-                >
+                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
                   {current.draft}
-                </motion.p>
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-muted-foreground">
-                    Recommended: Verify ledger & send confirmation
-                  </span>
+                </p>
+                <div className="flex items-center justify-end pt-1">
                   <Link href="/admin/inbox">
                     <Button size="sm" variant="secondary" className="h-7 text-xs gap-1.5">
                       <Copy className="h-3 w-3" />
-                      Open in Inbox
+                      Review in Support Inbox
                     </Button>
                   </Link>
                 </div>

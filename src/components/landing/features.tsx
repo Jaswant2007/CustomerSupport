@@ -1,48 +1,48 @@
 import {
-  Activity,
-  Command,
+  BarChart3,
+  Globe,
   Inbox,
-  Layers,
+  MessageSquare,
+  Settings,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 
 const FEATURES = [
   {
     icon: Inbox,
-    title: "Unified Smart Inbox",
+    title: "Support inbox",
     description:
-      "Filter by status, priority, or category and inspect full customer context without ever leaving the queue.",
+      "Keep every customer request in one organised workspace. Filter by status, priority, or category and view full thread history.",
   },
   {
-    icon: Sparkles,
-    title: "AI Resolution Copilot",
+    icon: MessageSquare,
+    title: "Reply suggestions",
     description:
-      "Instant complaint summaries, sentiment detection, and editable response drafts tailored to each ticket.",
+      "Review suggested replies and ticket summaries grounded in your company's knowledge docs, and edit them before sending.",
   },
   {
-    icon: Activity,
-    title: "Real-Time SLA Telemetry",
+    icon: Globe,
+    title: "Language support",
     description:
-      "Track open, pending, and resolved volume alongside average resolution time across your entire team.",
+      "View the original customer message alongside a translated view, correct detected languages, and prepare replies in the customer's language.",
   },
   {
-    icon: Command,
-    title: "Keyboard-First Speed",
+    icon: BarChart3,
+    title: "Team reporting",
     description:
-      "Press Ctrl/Cmd + K from anywhere to jump between tickets, switch workspaces, or toggle themes.",
+      "Track response and resolution targets from a single source of truth computed directly from active company tickets.",
   },
   {
-    icon: Layers,
-    title: "Dedicated Customer Portal",
+    icon: Settings,
+    title: "Company settings",
     description:
-      "Give customers a clean self-service portal to submit complaints, track progress, and reply in real time.",
+      "Manage supported languages, approved company glossary terms, and internal knowledge documents per workspace.",
   },
   {
     icon: ShieldCheck,
-    title: "Enterprise-Ready Architecture",
+    title: "Tenant isolation & audit logs",
     description:
-      "Cleanly structured for Supabase PostgreSQL, row-level security, and server-side OpenAI orchestration.",
+      "Keep company records separated and log every status change, reply, and AI suggestion review for accountability.",
   },
 ];
 
@@ -52,14 +52,14 @@ export function Features() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Product Features
+            What You Can Do
           </p>
           <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-            Built for support teams that move like engineering teams.
+            Practical tools for every step of a customer request.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-            Every workflow is stripped of clutter so agents spend less time
-            clicking tabs and more time resolving customer issues.
+            Each part of the workspace has a clear job—so agents can verify
+            facts, translate safely, and send accurate replies.
           </p>
         </div>
 

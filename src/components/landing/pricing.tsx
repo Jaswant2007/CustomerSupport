@@ -3,51 +3,35 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const PLANS = [
+const ACCESS_OPTIONS = [
   {
-    name: "Starter",
-    price: "$29",
-    period: "/mo",
-    description: "For early-stage startups organizing customer requests.",
+    name: "Early Access",
+    subtitle: "For teams evaluating ResolveAI",
+    description:
+      "Explore the interactive workspace with sample company data and test the customer portal and multilingual inbox.",
     features: [
-      "Up to 3 support agents",
-      "Smart Ticket Inbox",
-      "Customer self-service portal",
-      "Email notifications",
+      "Shared support inbox & filters",
+      "5-stage customer portal tracking",
+      "Multilingual UI & message toggle",
+      "Reply suggestions with human review",
     ],
-    cta: "Start with Starter",
-    href: "/register",
-    highlighted: false,
-  },
-  {
-    name: "Growth",
-    price: "$79",
-    period: "/mo",
-    description: "For scaling SaaS teams needing AI-assisted triage.",
-    features: [
-      "Up to 15 support agents",
-      "AI Resolution Copilot",
-      "Sentiment & priority prediction",
-      "Interactive SLA analytics",
-      "Ctrl/Cmd + K command palette",
-    ],
-    cta: "Get Started",
+    cta: "Request early access",
     href: "/register",
     highlighted: true,
   },
   {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    description: "Dedicated infrastructure, SAML SSO, and custom SLAs.",
+    name: "Custom Rollout",
+    subtitle: "For multi-company or enterprise teams",
+    description:
+      "Discuss dedicated database isolation, custom company knowledge grounding, and production translation provider setup.",
     features: [
-      "Unlimited agents & workspaces",
-      "Custom AI tone & knowledge base",
-      "Dedicated Supabase / Postgres",
-      "Audit logs & 99.99% SLA",
+      "Company-scoped PostgreSQL policies",
+      "Server-side AI & translation adapters",
+      "Approved company terminology glossary",
+      "Structured audit event logging",
     ],
-    cta: "Explore Demo",
-    href: "/admin",
+    cta: "Contact us",
+    href: "/register",
     highlighted: false,
   },
 ];
@@ -55,26 +39,27 @@ const PLANS = [
 export function Pricing() {
   return (
     <section id="pricing" className="py-20 sm:py-24 border-b border-border/60">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="mx-auto max-w-xl text-center">
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Pricing
+            Early Access & Rollout
           </p>
           <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-            Simple, transparent plans for every stage.
+            Evaluate the workspace before committing.
           </h2>
           <p className="mt-3 text-sm text-muted-foreground">
-            Sample SaaS tiers. Try the full interactive prototype free today.
+            Pricing is not final yet. Request early access to test the current
+            capabilities or contact us for team rollout details.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PLANS.map((plan) => (
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          {ACCESS_OPTIONS.map((plan) => (
             <div
               key={plan.name}
               className={`rounded-xl border p-6 flex flex-col justify-between ${
                 plan.highlighted
-                  ? "border-primary bg-card shadow-md ring-1 ring-primary/20"
+                  ? "border-primary bg-card shadow-sm ring-1 ring-primary/15"
                   : "border-border bg-card"
               }`}
             >
@@ -83,19 +68,12 @@ export function Pricing() {
                   <h3 className="text-base font-semibold text-foreground">
                     {plan.name}
                   </h3>
-                  {plan.highlighted && <Badge variant="default">Popular</Badge>}
+                  {plan.highlighted && <Badge variant="default">Available now</Badge>}
                 </div>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold tracking-tight text-foreground">
-                    {plan.price}
-                  </span>
-                  {plan.period && (
-                    <span className="text-sm text-muted-foreground">
-                      {plan.period}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs font-medium text-muted-foreground">
+                  {plan.subtitle}
+                </p>
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
                   {plan.description}
                 </p>
 
