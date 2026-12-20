@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,20 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ResolveAI — Intelligent Customer Support Platform",
-  description:
-    "AI-powered customer support, smart ticket triage, and Resolution Copilot for modern SaaS teams.",
+  title: "Orvexa - Modern, intelligent communication",
+  description: "Orvexa - Modern, intelligent communication",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );
