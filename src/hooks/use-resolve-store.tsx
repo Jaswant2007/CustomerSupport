@@ -11,14 +11,18 @@ import React, {
 import { toast } from "sonner";
 import {
   DEMO_USERS,
-  INITIAL_ACTIVITIES,
+  INITIAL_AUDIT_EVENTS,
+  INITIAL_COMPANIES,
   INITIAL_NOTIFICATIONS,
   INITIAL_TICKETS,
 } from "@/lib/mock-data";
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n";
 import type {
   AIAnalysis,
-  ActivityItem,
+  AuditEvent,
+  Company,
   NotificationItem,
+  SupportedLanguage,
   Ticket,
   TicketCategory,
   TicketPriority,
@@ -32,19 +36,34 @@ interface CreateTicketInput {
   description: string;
   category: TicketCategory;
   priority: TicketPriority;
+  language: SupportedLanguage;
+  attachmentName?: string;
 }
 
 interface ResolveContextValue {
+  companies: Company[];
+  activeCompany: Company;
+  switchCompany: (companyId: string) => void;
+  updateCompanySettings: (
+    updates: Partial<
+      Pick<Company, "name" | "defaultLanguage" | "supportedLanguages" | "glossaryTerms">
+    >
+  ) => void;
   tickets: Ticket[];
+  allCompanyTickets: Ticket[];
   notifications: NotificationItem[];
-  activities: ActivityItem[];
+  auditEvents: AuditEvent[];
   currentUser: User;
+  uiLanguage: SupportedLanguage;
+  setUiLanguage: (lang: SupportedLanguage) => void;
+  t: Dictionary;
   commandOpen: boolean;
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedTicketId: string | null;
   setSelectedTicketId: (id: string | null) => void;
   updateTicketStatus: (ticketId: string, status: TicketStatus) => void;
   updateTicketPriority: (ticketId: string, priority: TicketPriority) => void;
+  updateTicketLanguage: (ticketId: string, language: SupportedLanguage) => void;
   addTicketMessage: (
     ticketId: string,
     content: string,
@@ -54,25 +73,36 @@ interface ResolveContextValue {
   createTicket: (input: CreateTicketInput) => Ticket;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
-  loginDemo: (email: string, name: string, role: UserRole) => void;
-  updateProfile: (updates: Partial<Pick<User, "name" | "email" | "company">>) => void;
+  loginUser: (
+    email: string,
+    name: string,
+    role: UserRole,
+    companyName?: string,
+    isDemo?: boolean
+  ) => void;
+  updateProfile: (
+    updates: Partial<Pick<User, "name" | "email" | "companyName" | "preferredLanguage">>
+  ) => void;
 }
 
 const ResolveContext = createContext<ResolveContextValue | undefined>(undefined);
 
 export function ResolveProvider({ children }: { children: React.ReactNode }) {
-  const [tickets, setTickets] = useState<Ticket[]>(INITIAL_TICKETS);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
+  const [companies, setCompanies] = useState<Company[]>(INITIAL_COMPANIES);
+  const [activeCompanyId, setActiveCompanyId] = useState<string>("comp-acme");
+  const [allTickets, setAllTickets] = useState<Ticket[]>(INITIAL_TICKETS);
+  const [allNotifications, setAllNotifications] = useState<NotificationItem[]>(
     INITIAL_NOTIFICATIONS
   );
-  const [activities, setActivities] = useState<ActivityItem[]>(INITIAL_ACTIVITIES);
+  const [allAuditEvents, setAllAuditEvents] =
+    useState<AuditEvent[]>(INITIAL_AUDIT_EVENTS);
   const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS.admin);
+  const [uiLanguage, setUiLanguage] = useState<SupportedLanguage>("en");
   const [commandOpen, setCommandOpen] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
     INITIAL_TICKETS[0]?.id ?? null
   );
 
-  // Global Ctrl/Cmd + K shortcut for Command Palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -84,67 +114,164 @@ export function ResolveProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const appendActivity = useCallback(
-    (actor: string, action: string, target: string, ticketId?: string) => {
-      setActivities((prev) => [
+  const activeCompany = useMemo(
+    () =>
+      companies.find((c) => c.id === activeCompanyId) ?? companies[0],
+    [companies, activeCompanyId]
+  );
+
+  // Tenant-scoped views: strictly filtered by activeCompanyId
+  const tickets = useMemo(
+    () => allTickets.filter((t) => t.companyId === activeCompany.id),
+    [allTickets, activeCompany.id]
+  );
+
+  const notifications = useMemo(
+    () => allNotifications.filter((n) => n.companyId === activeCompany.id),
+    [allNotifications, activeCompany.id]
+  );
+
+  const auditEvents = useMemo(
+    () => allAuditEvents.filter((a) => a.companyId === activeCompany.id),
+    [allAuditEvents, activeCompany.id]
+  );
+
+  const appendAudit = useCallback(
+    (
+      companyId: string,
+      companyName: string,
+      actor: string,
+      action: string,
+      target: string,
+      outcome: AuditEvent["outcome"],
+      ticketId?: string
+    ) => {
+      setAllAuditEvents((prev) => [
         {
-          id: `act-${Date.now()}`,
+          id: `aud-${Date.now()}`,
+          companyId,
+          companyName,
           actor,
           action,
           target,
+          outcome,
           ticketId,
           createdAt: new Date().toISOString(),
         },
-        ...prev.slice(0, 14),
+        ...prev.slice(0, 24),
       ]);
     },
     []
   );
 
+  const switchCompany = useCallback(
+    (companyId: string) => {
+      const target = companies.find((c) => c.id === companyId);
+      if (!target) return;
+      setActiveCompanyId(companyId);
+      const firstTicket = allTickets.find((t) => t.companyId === companyId);
+      setSelectedTicketId(firstTicket?.id ?? null);
+      toast.success(`Switched workspace to ${target.name}`);
+    },
+    [allTickets, companies]
+  );
+
+  const updateCompanySettings = useCallback(
+    (
+      updates: Partial<
+        Pick<
+          Company,
+          "name" | "defaultLanguage" | "supportedLanguages" | "glossaryTerms"
+        >
+      >
+    ) => {
+      setCompanies((prev) =>
+        prev.map((c) =>
+          c.id === activeCompany.id ? { ...c, ...updates } : c
+        )
+      );
+      appendAudit(
+        activeCompany.id,
+        activeCompany.name,
+        currentUser.name,
+        "updated company settings",
+        activeCompany.name,
+        "Success"
+      );
+      toast.success("Company settings updated");
+    },
+    [activeCompany.id, activeCompany.name, appendAudit, currentUser.name]
+  );
+
   const updateTicketStatus = useCallback(
     (ticketId: string, status: TicketStatus) => {
-      setTickets((prev) =>
+      setAllTickets((prev) =>
         prev.map((t) => {
-          if (t.id !== ticketId) return t;
-          appendActivity(
+          if (t.id !== ticketId || t.companyId !== activeCompany.id) return t;
+          appendAudit(
+            activeCompany.id,
+            activeCompany.name,
             currentUser.name,
             `changed status to ${status} on`,
             t.number,
+            "Success",
             t.id
           );
-          toast.success(`${t.number} marked as ${status}`);
-          return {
-            ...t,
-            status,
-            updatedAt: new Date().toISOString(),
-          };
+          toast.success(`${t.number} status updated`);
+          return { ...t, status, updatedAt: new Date().toISOString() };
         })
       );
     },
-    [appendActivity, currentUser.name]
+    [activeCompany.id, activeCompany.name, appendAudit, currentUser.name]
   );
 
   const updateTicketPriority = useCallback(
     (ticketId: string, priority: TicketPriority) => {
-      setTickets((prev) =>
+      setAllTickets((prev) =>
         prev.map((t) => {
-          if (t.id !== ticketId) return t;
-          appendActivity(
+          if (t.id !== ticketId || t.companyId !== activeCompany.id) return t;
+          appendAudit(
+            activeCompany.id,
+            activeCompany.name,
             currentUser.name,
             `set priority to ${priority} on`,
             t.number,
+            "Success",
             t.id
           );
           toast.success(`${t.number} priority updated to ${priority}`);
+          return { ...t, priority, updatedAt: new Date().toISOString() };
+        })
+      );
+    },
+    [activeCompany.id, activeCompany.name, appendAudit, currentUser.name]
+  );
+
+  const updateTicketLanguage = useCallback(
+    (ticketId: string, language: SupportedLanguage) => {
+      setAllTickets((prev) =>
+        prev.map((t) => {
+          if (t.id !== ticketId || t.companyId !== activeCompany.id) return t;
+          appendAudit(
+            activeCompany.id,
+            activeCompany.name,
+            currentUser.name,
+            `corrected detected language to ${language.toUpperCase()} on`,
+            t.number,
+            "Success",
+            t.id
+          );
+          toast.success(`Language updated to ${language.toUpperCase()}`);
           return {
             ...t,
-            priority,
+            detectedLanguage: language,
+            customerLanguage: language,
             updatedAt: new Date().toISOString(),
           };
         })
       );
     },
-    [appendActivity, currentUser.name]
+    [activeCompany.id, activeCompany.name, appendAudit, currentUser.name]
   );
 
   const addTicketMessage = useCallback(
@@ -163,88 +290,125 @@ export function ResolveProvider({ children }: { children: React.ReactNode }) {
             ? DEMO_USERS.admin.name
             : currentUser.name;
 
-      setTickets((prev) =>
+      setAllTickets((prev) =>
         prev.map((t) => {
-          if (t.id !== ticketId) return t;
+          if (t.id !== ticketId || t.companyId !== activeCompany.id) return t;
           const newMsg = {
             id: `msg-${Date.now()}`,
             ticketId,
+            companyId: activeCompany.id,
             senderId: currentUser.id,
             senderName,
             senderRole,
-            content: trimmed,
+            originalContent: trimmed,
+            originalLanguage:
+              senderRole === "customer" ? uiLanguage : t.customerLanguage,
             createdAt: new Date().toISOString(),
           };
-          appendActivity(senderName, "replied to", t.number, t.id);
+          appendAudit(
+            activeCompany.id,
+            activeCompany.name,
+            senderName,
+            "sent reply on",
+            t.number,
+            "Success",
+            t.id
+          );
           return {
             ...t,
             status:
-              senderRole === "agent" && t.status === "open"
-                ? "pending"
-                : senderRole === "customer" && t.status === "resolved"
-                  ? "open"
+              senderRole === "agent"
+                ? "waiting_for_customer"
+                : t.status === "waiting_for_customer" || t.status === "resolved"
+                  ? "received"
                   : t.status,
             updatedAt: new Date().toISOString(),
             messages: [...t.messages, newMsg],
           };
         })
       );
-      toast.success("Reply sent");
+      toast.success("Message sent");
     },
-    [appendActivity, currentUser.id, currentUser.name, currentUser.role]
+    [
+      activeCompany.id,
+      activeCompany.name,
+      appendAudit,
+      currentUser.id,
+      currentUser.name,
+      currentUser.role,
+      uiLanguage,
+    ]
   );
 
   const saveTicketAIAnalysis = useCallback(
     (ticketId: string, analysis: AIAnalysis) => {
-      setTickets((prev) =>
+      setAllTickets((prev) =>
         prev.map((t) =>
-          t.id === ticketId ? { ...t, aiAnalysis: analysis } : t
+          t.id === ticketId && t.companyId === activeCompany.id
+            ? { ...t, aiAnalysis: analysis }
+            : t
         )
       );
+      appendAudit(
+        activeCompany.id,
+        activeCompany.name,
+        "Reply Suggestion Engine",
+        "prepared suggested reply on",
+        ticketId,
+        analysis.requiresHumanReview ? "Pending Review" : "Success",
+        ticketId
+      );
     },
-    []
+    [activeCompany.id, activeCompany.name, appendAudit]
   );
 
   const createTicket = useCallback(
     (input: CreateTicketInput): Ticket => {
-      const nextNum = 1043 + tickets.length;
+      const nextNum = 1043 + allTickets.length;
       const nowIso = new Date().toISOString();
       const customerProfile =
         currentUser.role === "customer" ? currentUser : DEMO_USERS.customer;
 
+      const ticketId = `tkt-${Date.now()}`;
       const newTicket: Ticket = {
-        id: `tkt-${Date.now()}`,
+        id: ticketId,
+        companyId: activeCompany.id,
         number: `RES-${nextNum}`,
         subject: input.subject,
         description: input.description,
-        status: "open",
+        status: "submitted",
         priority: input.priority,
         category: input.category,
         customerId: customerProfile.id,
         customerName: customerProfile.name,
         customerEmail: customerProfile.email,
-        customerCompany: customerProfile.company ?? "Acme Cloud",
-        customerPlan: customerProfile.plan ?? "Enterprise",
-        assigneeName: "Elena Rostova",
+        customerCompany: "Northwind Logistics",
+        customerLanguage: input.language,
+        detectedLanguage: input.language,
+        assigneeName: "Unassigned",
         createdAt: nowIso,
         updatedAt: nowIso,
         messages: [
           {
             id: `msg-${Date.now()}`,
-            ticketId: `tkt-${Date.now()}`,
+            ticketId,
+            companyId: activeCompany.id,
             senderId: customerProfile.id,
             senderName: customerProfile.name,
             senderRole: "customer",
-            content: input.description,
+            originalContent: input.description,
+            originalLanguage: input.language,
+            attachmentName: input.attachmentName,
             createdAt: nowIso,
           },
         ],
       };
 
-      setTickets((prev) => [newTicket, ...prev]);
-      setNotifications((prev) => [
+      setAllTickets((prev) => [newTicket, ...prev]);
+      setAllNotifications((prev) => [
         {
           id: `notif-${Date.now()}`,
+          companyId: activeCompany.id,
           title: `New ticket submitted: ${newTicket.number}`,
           description: newTicket.subject,
           createdAt: nowIso,
@@ -254,84 +418,154 @@ export function ResolveProvider({ children }: { children: React.ReactNode }) {
         },
         ...prev,
       ]);
-      appendActivity(
+      appendAudit(
+        activeCompany.id,
+        activeCompany.name,
         customerProfile.name,
-        "created ticket",
+        "submitted ticket",
         newTicket.number,
+        "Success",
         newTicket.id
       );
       toast.success(`Ticket ${newTicket.number} submitted`);
       return newTicket;
     },
-    [appendActivity, currentUser, tickets.length]
+    [activeCompany.id, activeCompany.name, allTickets.length, appendAudit, currentUser]
   );
 
   const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) =>
+    setAllNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
   }, []);
 
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setAllNotifications((prev) =>
+      prev.map((n) =>
+        n.companyId === activeCompany.id ? { ...n, read: true } : n
+      )
+    );
     toast.success("All notifications marked as read");
-  }, []);
+  }, [activeCompany.id]);
 
-  const loginDemo = useCallback((email: string, name: string, role: UserRole) => {
-    setCurrentUser({
-      id: `usr-${Date.now()}`,
-      name: name || (role === "customer" ? "Marcus Vance" : "Elena Rostova"),
-      email,
-      role,
-      company: role === "customer" ? "Acme Cloud" : "ResolveAI HQ",
-      plan: role === "customer" ? "Enterprise" : undefined,
-    });
-    toast.success(`Signed in as ${role === "customer" ? "Customer" : "Admin / Agent"}`);
-  }, []);
+  const loginUser = useCallback(
+    (
+      email: string,
+      name: string,
+      role: UserRole,
+      companyName?: string,
+      isDemo = true
+    ) => {
+      if (companyName && role === "admin") {
+        const newCompId = `comp-${Date.now()}`;
+        const newCompany: Company = {
+          id: newCompId,
+          name: companyName,
+          defaultLanguage: uiLanguage,
+          supportedLanguages: ["en", "es", "fr", "de"],
+          glossaryTerms: [],
+          knowledgeDocs: [],
+        };
+        setCompanies((prev) => [...prev, newCompany]);
+        setActiveCompanyId(newCompId);
+        setSelectedTicketId(null);
+        setCurrentUser({
+          id: `usr-${Date.now()}`,
+          name,
+          email,
+          role,
+          companyId: newCompId,
+          companyName,
+          preferredLanguage: uiLanguage,
+          isDemoSession: isDemo,
+        });
+        toast.success(`Workspace "${companyName}" created`);
+        return;
+      }
+
+      setCurrentUser({
+        id: `usr-${Date.now()}`,
+        name: name || (role === "customer" ? "Marcus Vance" : "Elena Rostova"),
+        email,
+        role,
+        companyId: activeCompany.id,
+        companyName: activeCompany.name,
+        preferredLanguage: uiLanguage,
+        isDemoSession: isDemo,
+      });
+      toast.success(`Signed in to ${activeCompany.name}`);
+    },
+    [activeCompany.id, activeCompany.name, uiLanguage]
+  );
 
   const updateProfile = useCallback(
-    (updates: Partial<Pick<User, "name" | "email" | "company">>) => {
+    (
+      updates: Partial<
+        Pick<User, "name" | "email" | "companyName" | "preferredLanguage">
+      >
+    ) => {
+      if (updates.preferredLanguage) {
+        setUiLanguage(updates.preferredLanguage);
+      }
       setCurrentUser((prev) => ({ ...prev, ...updates }));
       toast.success("Profile settings saved");
     },
     []
   );
 
+  const t = DICTIONARIES[uiLanguage];
+
   const value = useMemo<ResolveContextValue>(
     () => ({
+      companies,
+      activeCompany,
+      switchCompany,
+      updateCompanySettings,
       tickets,
+      allCompanyTickets: tickets,
       notifications,
-      activities,
+      auditEvents,
       currentUser,
+      uiLanguage,
+      setUiLanguage,
+      t,
       commandOpen,
       setCommandOpen,
       selectedTicketId,
       setSelectedTicketId,
       updateTicketStatus,
       updateTicketPriority,
+      updateTicketLanguage,
       addTicketMessage,
       saveTicketAIAnalysis,
       createTicket,
       markNotificationRead,
       markAllNotificationsRead,
-      loginDemo,
+      loginUser,
       updateProfile,
     }),
     [
+      companies,
+      activeCompany,
+      switchCompany,
+      updateCompanySettings,
       tickets,
       notifications,
-      activities,
+      auditEvents,
       currentUser,
+      uiLanguage,
+      t,
       commandOpen,
       selectedTicketId,
       updateTicketStatus,
       updateTicketPriority,
+      updateTicketLanguage,
       addTicketMessage,
       saveTicketAIAnalysis,
       createTicket,
       markNotificationRead,
       markAllNotificationsRead,
-      loginDemo,
+      loginUser,
       updateProfile,
     ]
   );
