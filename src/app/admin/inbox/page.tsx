@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Inbox, Search, Sparkles, X } from "lucide-react";
+import { Globe, Inbox, Search, Sparkles, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { PriorityBadge, StatusBadge } from "@/components/shared/ticket-badges";
 import { RelativeTime } from "@/components/shared/relative-time";
 import { TicketDetailPanel } from "@/components/inbox/ticket-detail-panel";
 import { AICopilotPanel } from "@/components/inbox/ai-copilot-panel";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { useResolveStore } from "@/hooks/use-resolve-store";
 import { cn } from "@/lib/utils";
 import type { TicketPriority } from "@/lib/types";
@@ -21,7 +22,8 @@ const PRIORITY_WEIGHT: Record<TicketPriority, number> = {
 };
 
 export default function SmartInboxPage() {
-  const { tickets, selectedTicketId, setSelectedTicketId } = useResolveStore();
+  const { tickets, selectedTicketId, setSelectedTicketId, t } =
+    useResolveStore();
 
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
@@ -37,15 +39,15 @@ export default function SmartInboxPage() {
   const filteredTickets = React.useMemo(() => {
     const q = search.trim().toLowerCase();
     return tickets
-      .filter((t) => {
-        if (statusFilter !== "all" && t.status !== statusFilter) return false;
-        if (priorityFilter !== "all" && t.priority !== priorityFilter)
+      .filter((tk) => {
+        if (statusFilter !== "all" && tk.status !== statusFilter) return false;
+        if (priorityFilter !== "all" && tk.priority !== priorityFilter)
           return false;
-        if (categoryFilter !== "all" && t.category !== categoryFilter)
+        if (categoryFilter !== "all" && tk.category !== categoryFilter)
           return false;
         if (q) {
           const hay =
-            `${t.number} ${t.subject} ${t.customerName} ${t.customerCompany} ${t.description}`.toLowerCase();
+            `${tk.number} ${tk.subject} ${tk.customerName} ${tk.customerCompany} ${tk.description}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -61,7 +63,7 @@ export default function SmartInboxPage() {
   }, [tickets, search, statusFilter, priorityFilter, categoryFilter, sortBy]);
 
   const activeTicket =
-    filteredTickets.find((t) => t.id === selectedTicketId) ??
+    filteredTickets.find((tk) => tk.id === selectedTicketId) ??
     filteredTickets[0] ??
     null;
 
@@ -78,7 +80,7 @@ export default function SmartInboxPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] w-full overflow-hidden">
+    <div className="flex h-[calc(100vh-5.5rem)] w-full overflow-hidden">
       {/* Left: Ticket Queue + Filters */}
       <section
         className={cn(
@@ -89,7 +91,7 @@ export default function SmartInboxPage() {
         <div className="border-b border-border p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <h1 className="text-sm font-semibold text-foreground">
-              Smart Inbox ({filteredTickets.length})
+              {t.inbox.title} ({filteredTickets.length})
             </h1>
             {(search ||
               statusFilter !== "all" ||
@@ -110,7 +112,7 @@ export default function SmartInboxPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search subject, ID, customer..."
+              placeholder={t.inbox.searchPlaceholder}
               className="h-8 pl-8 text-xs"
             />
           </div>
@@ -123,9 +125,13 @@ export default function SmartInboxPage() {
               className="h-8 text-xs"
             >
               <option value="all">All Statuses</option>
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="resolved">Resolved</option>
+              <option value="submitted">{t.statuses.submitted}</option>
+              <option value="received">{t.statuses.received}</option>
+              <option value="assigned">{t.statuses.assigned}</option>
+              <option value="waiting_for_customer">
+                {t.statuses.waiting_for_customer}
+              </option>
+              <option value="resolved">{t.statuses.resolved}</option>
             </Select>
 
             <Select
@@ -176,10 +182,10 @@ export default function SmartInboxPage() {
             <div className="flex flex-col items-center justify-center p-8 text-center">
               <Inbox className="h-8 w-8 text-muted-foreground/50 mb-2" />
               <p className="text-sm font-medium text-foreground">
-                No matching tickets
+                {t.inbox.emptyTitle}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Try clearing your search or filter criteria.
+                {t.inbox.emptyBody}
               </p>
               <Button
                 variant="outline"
@@ -187,7 +193,7 @@ export default function SmartInboxPage() {
                 onClick={resetFilters}
                 className="mt-4"
               >
-                Clear Filters
+                {t.inbox.clearFilters}
               </Button>
             </div>
           ) : (
@@ -221,19 +227,14 @@ export default function SmartInboxPage() {
                     {ticket.description}
                   </p>
                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <StatusBadge status={ticket.status} />
                       <PriorityBadge priority={ticket.priority} />
                     </div>
-                    {ticket.aiAnalysis && (
-                      <span
-                        title="AI Copilot Ready"
-                        className="inline-flex items-center gap-1 text-[10px] font-medium text-primary"
-                      >
-                        <Sparkles className="h-3 w-3" />
-                        AI
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground shrink-0">
+                      <Globe className="h-3 w-3" />
+                      {LANGUAGE_LABELS[ticket.detectedLanguage]}
+                    </span>
                   </div>
                 </button>
               );
@@ -264,7 +265,7 @@ export default function SmartInboxPage() {
         )}
       </section>
 
-      {/* Right: AI Resolution Copilot (Desktop) */}
+      {/* Right: Reply Suggestions Panel (Desktop) */}
       {activeTicket && (
         <section className="hidden xl:block w-[360px] shrink-0 border-l border-border">
           <AICopilotPanel
@@ -274,13 +275,13 @@ export default function SmartInboxPage() {
         </section>
       )}
 
-      {/* Mobile/Tablet AI Copilot Drawer */}
+      {/* Mobile/Tablet Reply Suggestions Drawer */}
       {mobileCopilotOpen && activeTicket && (
         <div
           className="fixed inset-0 z-50 flex justify-end xl:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="AI Resolution Copilot"
+          aria-label="Reply Suggestions"
         >
           <div
             className="fixed inset-0 bg-black/50"
@@ -292,7 +293,7 @@ export default function SmartInboxPage() {
                 variant="ghost"
                 size="icon-sm"
                 onClick={() => setMobileCopilotOpen(false)}
-                aria-label="Close Copilot"
+                aria-label="Close panel"
               >
                 <X className="h-4 w-4" />
               </Button>

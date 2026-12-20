@@ -10,19 +10,21 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { tickets } = useResolveStore();
-  const openCount = tickets.filter((t) => t.status === "open").length;
+  const { tickets, t } = useResolveStore();
+  const activeCount = tickets.filter(
+    (tk) => tk.status === "submitted" || tk.status === "received"
+  ).length;
 
   const navItems: NavItem[] = [
-    { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    { label: t.nav.dashboard, href: "/admin", icon: LayoutDashboard },
     {
-      label: "Smart Inbox",
+      label: t.nav.inbox,
       href: "/admin/inbox",
       icon: Inbox,
-      badge: openCount > 0 ? openCount : undefined,
+      badge: activeCount > 0 ? activeCount : undefined,
     },
-    { label: "Customers", href: "/admin/customers", icon: Users },
-    { label: "Settings", href: "/admin/settings", icon: Settings },
+    { label: t.nav.customers, href: "/admin/customers", icon: Users },
+    { label: t.nav.settings, href: "/admin/settings", icon: Settings },
   ];
 
   return (

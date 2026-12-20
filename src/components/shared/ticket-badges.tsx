@@ -1,16 +1,44 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
+import { useResolveStore } from "@/hooks/use-resolve-store";
 import type { Sentiment, TicketPriority, TicketStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function StatusBadge({ status }: { status: TicketStatus }) {
+  const { t } = useResolveStore();
+
   const config: Record<
     TicketStatus,
-    { label: string; dot: string; variant: "info" | "warning" | "success" }
+    { label: string; dot: string; variant: "info" | "warning" | "success" | "secondary" | "default" }
   > = {
-    open: { label: "Open", dot: "bg-sky-500", variant: "info" },
-    pending: { label: "Pending", dot: "bg-amber-500", variant: "warning" },
-    resolved: { label: "Resolved", dot: "bg-emerald-500", variant: "success" },
+    submitted: {
+      label: t.statuses.submitted,
+      dot: "bg-slate-400",
+      variant: "secondary",
+    },
+    received: {
+      label: t.statuses.received,
+      dot: "bg-sky-500",
+      variant: "info",
+    },
+    assigned: {
+      label: t.statuses.assigned,
+      dot: "bg-indigo-500",
+      variant: "default",
+    },
+    waiting_for_customer: {
+      label: t.statuses.waiting_for_customer,
+      dot: "bg-amber-500",
+      variant: "warning",
+    },
+    resolved: {
+      label: t.statuses.resolved,
+      dot: "bg-emerald-500",
+      variant: "success",
+    },
   };
+
   const c = config[status];
   return (
     <Badge variant={c.variant} className="gap-1.5">

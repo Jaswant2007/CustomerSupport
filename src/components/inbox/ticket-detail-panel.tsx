@@ -4,7 +4,9 @@ import * as React from "react";
 import {
   ArrowLeft,
   Building2,
+  Globe,
   Mail,
+  Paperclip,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -14,9 +16,15 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { PriorityBadge, StatusBadge } from "@/components/shared/ticket-badges";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { useResolveStore } from "@/hooks/use-resolve-store";
 import { cn, formatDateTime } from "@/lib/utils";
-import type { Ticket, TicketPriority, TicketStatus } from "@/lib/types";
+import type {
+  SupportedLanguage,
+  Ticket,
+  TicketPriority,
+  TicketStatus,
+} from "@/lib/types";
 
 interface TicketDetailPanelProps {
   ticket: Ticket;
@@ -33,8 +41,18 @@ export function TicketDetailPanel({
   onBackMobile,
   onToggleCopilotMobile,
 }: TicketDetailPanelProps) {
-  const { updateTicketStatus, updateTicketPriority, addTicketMessage } =
-    useResolveStore();
+  const {
+    updateTicketStatus,
+    updateTicketPriority,
+    updateTicketLanguage,
+    addTicketMessage,
+    t,
+  } = useResolveStore();
+
+  // Switch between original message and translated view while always preserving original
+  const [messageView, setMessageView] = React.useState<"translated" | "original">(
+    "translated"
+  );
 
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +66,7 @@ export function TicketDetailPanel({
       {/* Detail Header */}
       <div className="border-b border-border px-4 sm:px-6 py-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {onBackMobile && (
               <Button
                 variant="ghost"
@@ -75,7 +93,7 @@ export function TicketDetailPanel({
                 onClick={onToggleCopilotMobile}
               >
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                AI Copilot
+                {t.inbox.copilotTitle}
               </Button>
             )}
           </div>
@@ -85,19 +103,14 @@ export function TicketDetailPanel({
           {ticket.subject}
         </h2>
 
-        {/* Customer Info + Status/Priority Controls */}
+        {/* Customer Info + Status/Priority/Language Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-2.5">
             <Avatar name={ticket.customerName} size="md" />
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-foreground">
-                  {ticket.customerName}
-                </span>
-                <Badge variant="secondary" className="text-[10px]">
-                  {ticket.customerPlan}
-                </Badge>
-              </div>
+              <span className="text-xs font-semibold text-foreground">
+                {ticket.customerName}
+              </span>
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <Building2 className="h-3 w-3" />
@@ -111,18 +124,22 @@ export function TicketDetailPanel({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               aria-label="Ticket status"
               value={ticket.status}
               onChange={(e) =>
                 updateTicketStatus(ticket.id, e.target.value as TicketStatus)
               }
-              className="h-8 w-28 text-xs"
+              className="h-8 w-36 text-xs"
             >
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="resolved">Resolved</option>
+              <option value="submitted">{t.statuses.submitted}</option>
+              <option value="received">{t.statuses.received}</option>
+              <option value="assigned">{t.statuses.assigned}</option>
+              <option value="waiting_for_customer">
+                {t.statuses.waiting_for_customer}
+              </option>
+              <option value="resolved">{t.statuses.resolved}</option>
             </Select>
 
             <Select
@@ -134,13 +151,66 @@ export function TicketDetailPanel({
                   e.target.value as TicketPriority
                 )
               }
-              className="h-8 w-28 text-xs"
+              className="h-8 w-24 text-xs"
             >
               <option value="urgent">Urgent</option>
               <option value="high">High</option>
               <option value="medium">Medium</option>
               <option value="low">Low</option>
             </Select>
+          </div>
+        </div>
+
+        {/* Language Detection & Original/Translated Switch */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground">
+              {t.inbox.detectedLanguage}:
+            </span>
+            <Select
+              aria-label="Correct detected language"
+              value={ticket.detectedLanguage}
+              onChange={(e) =>
+                updateTicketLanguage(
+                  ticket.id,
+                  e.target.value as SupportedLanguage
+                )
+              }
+              className="h-7 w-24 text-xs"
+            >
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+            </Select>
+          </div>
+
+          <div className="inline-flex rounded-md border border-border bg-background p-0.5">
+            <button
+              type="button"
+              onClick={() => setMessageView("original")}
+              className={cn(
+                "rounded px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                messageView === "original"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.inbox.originalLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMessageView("translated")}
+              className={cn(
+                "rounded px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                messageView === "translated"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.inbox.translatedLabel}
+            </button>
           </div>
         </div>
       </div>
@@ -157,6 +227,9 @@ export function TicketDetailPanel({
 
         {ticket.messages.map((msg) => {
           const isAgent = msg.senderRole === "agent";
+          const hasTranslation = Boolean(msg.translatedContent);
+          const showTranslated = messageView === "translated" && hasTranslation;
+
           return (
             <div
               key={msg.id}
@@ -168,24 +241,46 @@ export function TicketDetailPanel({
               <Avatar name={msg.senderName} size="sm" className="mt-1" />
               <div
                 className={cn(
-                  "max-w-[85%] rounded-lg border px-4 py-3 text-sm space-y-1",
+                  "max-w-[85%] rounded-lg border px-4 py-3 text-sm space-y-1.5",
                   isAgent
                     ? "border-primary/25 bg-primary/[0.06] text-foreground"
                     : "border-border bg-card text-foreground"
                 )}
               >
-                <div className="flex items-center justify-between gap-4 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground">
                   <span className="font-medium text-foreground">
                     {msg.senderName}{" "}
                     <span className="text-muted-foreground font-normal">
                       ({isAgent ? "Support" : "Customer"})
                     </span>
                   </span>
-                  <span>{formatDateTime(msg.createdAt)}</span>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-[10px] py-0">
+                      {showTranslated
+                        ? `Translated (${LANGUAGE_LABELS[msg.translatedLanguage ?? "en"]}) from ${LANGUAGE_LABELS[msg.originalLanguage]}`
+                        : `Original (${LANGUAGE_LABELS[msg.originalLanguage]})`}
+                    </Badge>
+                    <span>{formatDateTime(msg.createdAt)}</span>
+                  </div>
                 </div>
+
                 <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed">
-                  {msg.content}
+                  {showTranslated ? msg.translatedContent : msg.originalContent}
                 </p>
+
+                {msg.translationStatus === "needs_review" && showTranslated && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                    Translation marked for review — verify against original
+                    message.
+                  </p>
+                )}
+
+                {msg.attachmentName && (
+                  <div className="inline-flex items-center gap-1.5 rounded border border-border bg-muted/40 px-2.5 py-1 text-[11px] text-muted-foreground">
+                    <Paperclip className="h-3 w-3" />
+                    <span>{msg.attachmentName} (signed access)</span>
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -200,13 +295,14 @@ export function TicketDetailPanel({
         <Textarea
           value={replyText}
           onChange={(e) => setReplyText(e.target.value)}
-          placeholder={`Reply to ${ticket.customerName}... (or click "Use in Reply" from AI Copilot)`}
+          placeholder={`Reply to ${ticket.customerName} in ${LANGUAGE_LABELS[ticket.customerLanguage]}...`}
           rows={3}
           className="bg-background text-xs sm:text-sm resize-none"
         />
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] text-muted-foreground">
-            Replying marks Open tickets as Pending automatically.
+            Preferred reply language:{" "}
+            <strong>{LANGUAGE_LABELS[ticket.customerLanguage]}</strong>
           </span>
           <Button
             type="submit"

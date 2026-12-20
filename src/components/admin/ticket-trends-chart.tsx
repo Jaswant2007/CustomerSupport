@@ -17,11 +17,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { TICKET_TRENDS } from "@/lib/mock-data";
+import { TICKET_TRENDS_BY_COMPANY } from "@/lib/mock-data";
+import { useResolveStore } from "@/hooks/use-resolve-store";
 
 export function TicketTrendsChart() {
+  const { activeCompany, tickets } = useResolveStore();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
+
+  const trendData = TICKET_TRENDS_BY_COMPANY[activeCompany.id];
 
   return (
     <Card className="h-full">
@@ -29,27 +33,33 @@ export function TicketTrendsChart() {
         <div>
           <CardTitle>Ticket Volume Trends</CardTitle>
           <CardDescription>
-            Opened vs. resolved tickets over the last 7 days
+            Last 7 days (count of tickets) · {activeCompany.name}
           </CardDescription>
         </div>
-        <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-indigo-500" />
-            Opened
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            Resolved
-          </span>
-        </div>
+        {trendData && tickets.length > 0 && (
+          <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-indigo-500" />
+              Opened
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Resolved
+            </span>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="h-[260px] pt-2">
         {!mounted ? (
           <div className="h-full w-full animate-pulse rounded-md bg-muted/50" />
+        ) : !trendData || tickets.length === 0 ? (
+          <div className="flex h-full items-center justify-center rounded-md border border-dashed border-border text-xs text-muted-foreground">
+            No ticket data yet for {activeCompany.name}.
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
-              data={TICKET_TRENDS}
+              data={trendData}
               margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
             >
               <defs>
@@ -76,6 +86,7 @@ export function TicketTrendsChart() {
                 className="text-muted-foreground"
               />
               <YAxis
+                allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 11, fill: "currentColor" }}

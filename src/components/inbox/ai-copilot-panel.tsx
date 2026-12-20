@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import {
+  BookOpen,
   Check,
   Copy,
   Edit3,
+  Globe,
   RefreshCw,
   Send,
+  ShieldAlert,
   Sparkles,
   Wand2,
 } from "lucide-react";
@@ -17,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { PriorityBadge, SentimentBadge } from "@/components/shared/ticket-badges";
 import { generateCopilotAnalysis } from "@/lib/ai-service";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
 import { useResolveStore } from "@/hooks/use-resolve-store";
 import type { Ticket } from "@/lib/types";
 
@@ -26,7 +30,7 @@ interface AICopilotPanelProps {
 }
 
 export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
-  const { saveTicketAIAnalysis } = useResolveStore();
+  const { activeCompany, saveTicketAIAnalysis, t } = useResolveStore();
   const [loading, setLoading] = React.useState(false);
   const [variant, setVariant] = React.useState(0);
   const [isEditing, setIsEditing] = React.useState(false);
@@ -43,7 +47,7 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
   const handleGenerate = async (nextVariant: number) => {
     setLoading(true);
     try {
-      const analysis = await generateCopilotAnalysis(ticket, {
+      const analysis = await generateCopilotAnalysis(ticket, activeCompany, {
         variant: nextVariant,
       });
       saveTicketAIAnalysis(ticket.id, analysis);
@@ -51,8 +55,8 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
       setVariant(nextVariant);
       toast.success(
         nextVariant === 0
-          ? "AI Copilot analysis generated"
-          : "Regenerated response draft"
+          ? "Reply suggestion prepared for review"
+          : "Regenerated reply suggestion"
       );
     } finally {
       setLoading(false);
@@ -66,7 +70,7 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
     if (!text) return;
     await navigator.clipboard.writeText(text);
     setCopied(true);
-    toast.success("Response copied to clipboard");
+    toast.success("Suggestion copied to clipboard");
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -90,29 +94,23 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
             <Sparkles className="h-3.5 w-3.5" />
           </div>
           <span className="text-sm font-semibold text-foreground">
-            Resolution Copilot
+            {t.inbox.copilotTitle}
           </span>
         </div>
-        <Badge variant="secondary" className="text-[10px] font-mono">
-          Simulated AI
+        <Badge variant="outline" className="text-[10px]">
+          Review required
         </Badge>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {loading ? (
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-16 w-full" />
-            </div>
+            <Skeleton className="h-16 w-full" />
             <div className="grid grid-cols-2 gap-2">
               <Skeleton className="h-14 w-full" />
               <Skeleton className="h-14 w-full" />
             </div>
-            <div className="space-y-2">
-              <Skeleton className="h-3.5 w-36" />
-              <Skeleton className="h-36 w-full" />
-            </div>
+            <Skeleton className="h-36 w-full" />
           </div>
         ) : !analysis ? (
           <div className="rounded-lg border border-dashed border-border bg-background/60 p-5 text-center space-y-3">
@@ -121,11 +119,12 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
             </div>
             <div>
               <p className="text-sm font-medium text-foreground">
-                No AI analysis generated yet
+                No suggestion prepared yet
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Run Copilot to summarize this complaint, detect sentiment, and
-                draft a ready-to-send reply.
+                Prepare a summary and reply draft grounded in{" "}
+                {activeCompany.name}&apos;s knowledge docs. You review and edit
+                before sending.
               </p>
             </div>
             <Button
@@ -134,21 +133,30 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
               className="w-full gap-1.5"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Generate response
+              {t.inbox.generateBtn}
             </Button>
           </div>
         ) : (
           <>
-            {/* Complaint Summary */}
-            <div className="rounded-lg border border-border bg-card p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Complaint Summary
-                </span>
-                <span className="text-[11px] font-mono text-primary">
-                  {analysis.confidence}% match
-                </span>
+            {/* Human Review Safeguard Banner */}
+            {analysis.requiresHumanReview && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">{t.inbox.needsReview}</p>
+                  <p className="mt-0.5 opacity-90">
+                    {analysis.reviewReason ??
+                      "Verify account records and policy before sending."}
+                  </p>
+                </div>
               </div>
+            )}
+
+            {/* Ticket Summary */}
+            <div className="rounded-lg border border-border bg-card p-3.5 space-y-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Ticket Summary
+              </span>
               <p className="text-xs text-foreground leading-relaxed">
                 {analysis.summary}
               </p>
@@ -158,7 +166,7 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-lg border border-border bg-card p-3 space-y-1.5">
                 <span className="block text-[11px] text-muted-foreground">
-                  Detected Sentiment
+                  Sentiment
                 </span>
                 <SentimentBadge sentiment={analysis.sentiment} />
               </div>
@@ -169,37 +177,57 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
                 <PriorityBadge priority={analysis.suggestedPriority} />
               </div>
               <div className="col-span-2 rounded-lg border border-border bg-card p-3 flex items-center justify-between">
-                <span className="text-[11px] text-muted-foreground">
-                  Predicted Category
+                <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5" />
+                  Reply Language
                 </span>
-                <Badge variant="outline">{analysis.predictedCategory}</Badge>
+                <Badge variant="outline">
+                  {LANGUAGE_LABELS[analysis.replyLanguage]}
+                </Badge>
               </div>
+            </div>
+
+            {/* Knowledge Grounding Citation */}
+            <div className="rounded-lg border border-border bg-card p-3.5 space-y-1">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5 text-primary" />
+                Company Knowledge Reference
+              </span>
+              {analysis.knowledgeSourceTitle ? (
+                <p className="text-xs font-medium text-foreground">
+                  {analysis.knowledgeSourceTitle}
+                </p>
+              ) : (
+                <p className="text-xs text-amber-600 dark:text-amber-400">
+                  No matching company policy found — verify answer manually.
+                </p>
+              )}
             </div>
 
             {/* Recommended Next Action */}
             <div className="rounded-lg border border-primary/25 bg-primary/[0.04] p-3.5 space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                Recommended Next Action
+                Recommended Next Step
               </span>
               <p className="text-xs text-foreground leading-relaxed">
                 {analysis.recommendedAction}
               </p>
             </div>
 
-            {/* AI-Generated Response Draft */}
+            {/* Editable Suggested Reply */}
             <div className="rounded-lg border border-border bg-card p-3.5 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  AI Response Draft
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-foreground">
+                  {t.inbox.suggestedReplyNote}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => handleGenerate(variant + 1)}
-                    title="Regenerate draft"
-                    aria-label="Regenerate draft"
+                    title={t.inbox.regenerateBtn}
+                    aria-label={t.inbox.regenerateBtn}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                   </Button>
@@ -222,8 +250,8 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setIsEditing((e) => !e)}
-                    title="Edit response"
-                    aria-label="Edit response"
+                    title="Edit suggestion"
+                    aria-label="Edit suggestion"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </Button>
@@ -251,7 +279,7 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
                       Cancel
                     </Button>
                     <Button type="button" size="sm" onClick={handleSaveEdit}>
-                      Save Draft
+                      Save Edit
                     </Button>
                   </div>
                 </div>
@@ -270,19 +298,19 @@ export function AICopilotPanel({ ticket, onInsertDraft }: AICopilotPanelProps) {
                   className="text-xs gap-1.5"
                 >
                   <RefreshCw className="h-3 w-3" />
-                  Regenerate
+                  {t.inbox.regenerateBtn}
                 </Button>
                 <Button
                   type="button"
                   size="sm"
                   onClick={() => {
                     onInsertDraft(isEditing ? editedDraft : analysis.draftResponse);
-                    toast.success("Draft inserted into reply composer");
+                    toast.success("Inserted into reply composer for review");
                   }}
                   className="text-xs gap-1.5"
                 >
                   <Send className="h-3 w-3" />
-                  Use in Reply
+                  {t.inbox.useInReplyBtn}
                 </Button>
               </div>
             </div>

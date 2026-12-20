@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import {
   ArrowLeftRight,
+  Building2,
+  Globe,
+  Info,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -18,7 +21,10 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { NotificationsPopover } from "@/components/layout/notifications-popover";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { useResolveStore } from "@/hooks/use-resolve-store";
+import { LANGUAGE_LABELS } from "@/lib/i18n";
+import type { SupportedLanguage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -46,7 +52,16 @@ export function AppShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const { currentUser, setCommandOpen } = useResolveStore();
+  const {
+    currentUser,
+    setCommandOpen,
+    companies,
+    activeCompany,
+    switchCompany,
+    uiLanguage,
+    setUiLanguage,
+    t,
+  } = useResolveStore();
 
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
@@ -151,14 +166,14 @@ export function AppShell({
 
           <Link
             href="/login"
-            title={collapsed ? "Switch account" : undefined}
+            title={collapsed ? t.nav.signOut : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
               collapsed && "justify-center px-2"
             )}
           >
             <LogOut className="h-3.5 w-3.5 shrink-0" />
-            {!collapsed && <span>Sign out / Demo Auth</span>}
+            {!collapsed && <span>{t.nav.signOut}</span>}
           </Link>
         </div>
       </aside>
@@ -233,7 +248,7 @@ export function AppShell({
                 className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>Sign out / Demo Auth</span>
+                <span>{t.nav.signOut}</span>
               </Link>
             </div>
           </aside>
@@ -242,8 +257,14 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md">
-          <div className="flex items-center gap-2.5">
+        {/* Persistent Demo Workspace Label */}
+        <div className="flex items-center justify-center gap-2 border-b border-amber-500/25 bg-amber-500/10 px-4 py-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+          <Info className="h-3.5 w-3.5 shrink-0" />
+          <span>{t.demoBanner}</span>
+        </div>
+
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 sm:gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md">
+          <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -254,22 +275,58 @@ export function AppShell({
               <Menu className="h-4 w-4" />
             </Button>
 
+            {/* Company / Tenant Switcher */}
+            <div className="flex items-center gap-1.5">
+              <Building2 className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
+              <Select
+                aria-label="Active company workspace"
+                value={activeCompany.id}
+                onChange={(e) => switchCompany(e.target.value)}
+                className="h-8 w-32 sm:w-40 text-xs"
+              >
+                {companies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="flex h-8 w-44 sm:w-64 items-center justify-between rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/80 cursor-pointer"
+              className="hidden sm:flex h-8 w-44 lg:w-60 items-center justify-between rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted/80 cursor-pointer"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Search tickets or jump...</span>
+                <span className="truncate">Search or jump...</span>
               </span>
-              <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
+              <kbd className="inline-flex items-center rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
                 Ctrl K
               </kbd>
             </button>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Interface Language Selector (text labels, no country flags) */}
+            <div className="flex items-center gap-1">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
+              <Select
+                aria-label="Interface language"
+                value={uiLanguage}
+                onChange={(e) =>
+                  setUiLanguage(e.target.value as SupportedLanguage)
+                }
+                className="h-8 w-24 text-xs"
+              >
+                {activeCompany.supportedLanguages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {LANGUAGE_LABELS[lang]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
             <NotificationsPopover />
             <ThemeToggle />
             <div className="hidden sm:flex items-center gap-2 border-l border-border pl-2.5 ml-1">
@@ -279,7 +336,7 @@ export function AppShell({
                   {currentUser.name}
                 </p>
                 <p className="text-[11px] text-muted-foreground capitalize">
-                  {currentUser.role}
+                  {currentUser.role} · {activeCompany.name}
                 </p>
               </div>
             </div>
