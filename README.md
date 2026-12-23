@@ -4,6 +4,7 @@ Orvexa is a multilingual AI-powered customer support SaaS platform built with Ne
 
 ## Supported Languages
 
+
 - **English** (`en`)
 - **Tamil** (`ta` — தமிழ்)
 - **Hindi** (`hi` — हिन्दी)
@@ -29,14 +30,3 @@ Translation dictionaries live in `messages/` (`en.json`, `ta.json`, `hi.json`, `
 - Lucide React icons & Recharts
 - React Hook Form & Zod
 - Server-side API routes (`/api/translate`, `/api/ai/suggest`)
-
-## Getting Started
-
-```bash
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-> Note: Demo workspace records use illustrative multi-tenant sample data. Production database (PostgreSQL / Supabase), real auth, and live translation/AI provider keys are structured as the next integration layer.
