@@ -64,3 +64,11 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] Validate request bodies with Zod
 - [ ] Add rate limits
 - [ ] Remove the `simulateFailure` flag in production
+
+### 4. Translation
+
+- [ ] Connect a translation provider on the server
+- [ ] Keep the original message unchanged
+- [ ] Save translations to avoid repeat requests
+- [ ] Show "unavailable" on failure instead of placeholder text
+- [ ] Ask native readers to check Tamil and Hindi quality
