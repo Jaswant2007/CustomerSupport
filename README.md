@@ -78,3 +78,14 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] Search approved articles with `pgvector` and a multilingual embedding model
 - [ ] Draft replies only from the matching company's articles
 - [ ] Require agent approval before sending
+
+### 6. Realtime and Analytics
+
+- [ ] Show new messages live with Supabase Realtime
+- [ ] Record status changes with timestamps for resolution metrics
+
+### Environment Variables (when Supabase is added)
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` (server only, never commit)
