@@ -30,3 +30,12 @@ Translation dictionaries live in `messages/` (`en.json`, `ta.json`, `hi.json`, `
 - Lucide React icons & Recharts
 - React Hook Form & Zod
 - Server-side API routes (`/api/translate`, `/api/ai/suggest`)
+
+## Current Status
+
+This is a front-end demo with sample data. These parts are still to be built:
+
+- [ ] Real authentication (the login form currently accepts any password of 6+ characters)
+- [ ] A database (`src/lib/db/schema.ts` holds TypeScript types only)
+- [ ] Real translation (`/api/translate` uses a fixed phrase list and placeholders)
+- [ ] Real AI drafting (`/api/ai/suggest` uses reply templates)
