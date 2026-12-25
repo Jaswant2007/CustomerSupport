@@ -56,3 +56,11 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] Replace the demo login with Supabase Auth
 - [ ] Protect `/admin` and `/portal` on the server
 - [ ] Read role and company from the database, never from the browser
+
+### 3. API Security
+
+- [ ] Require a signed-in user in every API route
+- [ ] Load tickets and articles on the server (`/api/ai/suggest` currently trusts what the browser sends)
+- [ ] Validate request bodies with Zod
+- [ ] Add rate limits
+- [ ] Remove the `simulateFailure` flag in production
