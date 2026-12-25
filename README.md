@@ -43,3 +43,10 @@ This is a front-end demo with sample data. These parts are still to be built:
 ## Backend Roadmap
 
 **Planned backend: Supabase (Postgres).** The data is relational, and Row Level Security can isolate each company inside the database.
+
+### 1. Database
+
+- [ ] Create `companies`, `memberships`, `tickets` and `messages` tables
+- [ ] Add `message_translations`, `knowledge_articles` and `audit_logs`
+- [ ] Enable Row Level Security on every table, with explicit grants and policies
+- [ ] Test that one company cannot read another company's data
