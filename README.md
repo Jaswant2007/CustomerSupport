@@ -72,3 +72,9 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] Save translations to avoid repeat requests
 - [ ] Show "unavailable" on failure instead of placeholder text
 - [ ] Ask native readers to check Tamil and Hindi quality
+
+### 5. AI Replies
+
+- [ ] Search approved articles with `pgvector` and a multilingual embedding model
+- [ ] Draft replies only from the matching company's articles
+- [ ] Require agent approval before sending
