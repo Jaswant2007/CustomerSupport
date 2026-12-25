@@ -39,3 +39,7 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] A database (`src/lib/db/schema.ts` holds TypeScript types only)
 - [ ] Real translation (`/api/translate` uses a fixed phrase list and placeholders)
 - [ ] Real AI drafting (`/api/ai/suggest` uses reply templates)
+
+## Backend Roadmap
+
+**Planned backend: Supabase (Postgres).** The data is relational, and Row Level Security can isolate each company inside the database.
