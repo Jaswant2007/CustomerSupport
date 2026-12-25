@@ -50,3 +50,9 @@ This is a front-end demo with sample data. These parts are still to be built:
 - [ ] Add `message_translations`, `knowledge_articles` and `audit_logs`
 - [ ] Enable Row Level Security on every table, with explicit grants and policies
 - [ ] Test that one company cannot read another company's data
+
+### 2. Authentication
+
+- [ ] Replace the demo login with Supabase Auth
+- [ ] Protect `/admin` and `/portal` on the server
+- [ ] Read role and company from the database, never from the browser
