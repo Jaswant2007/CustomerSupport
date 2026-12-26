@@ -88,4 +88,4 @@ This is a front-end demo with sample data. These parts are still to be built:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SECRET_KEY` (server only, never commit)
+- `Api Keys For Users info and track'
