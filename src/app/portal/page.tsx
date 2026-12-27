@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PriorityBadge, StatusBadge } from "@/components/shared/ticket-badges";
 import { RelativeTime } from "@/components/shared/relative-time";
+import { SupportChat } from "@/components/portal/support-chat";
 import { LOCALE_META } from "@/lib/i18n/config";
 import { useOrvexaStore } from "@/hooks/use-orvexa-store";
 
@@ -79,6 +80,8 @@ export default function CustomerPortalPage() {
           </CardContent>
         </Card>
       </div>
+
+      <SupportChat />
 
       <Card>
         <CardHeader>
