@@ -129,8 +129,8 @@ export interface NotificationItem {
   id: string;
   companyId: string;
   targetRole: "admin" | "customer";
-  titleByLocale: Record<SupportedLocale, string>;
-  bodyByLocale: Record<SupportedLocale, string>;
+  titleByLocale: Partial<Record<SupportedLocale, string>> & { en: string };
+  bodyByLocale: Partial<Record<SupportedLocale, string>> & { en: string };
   ticketId?: string;
   read: boolean;
   createdAt: string;

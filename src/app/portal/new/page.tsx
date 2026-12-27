@@ -33,7 +33,7 @@ export default function NewCustomerTicketPage() {
           "Security",
         ]),
         priority: z.enum(["low", "medium", "high", "urgent"]),
-        language: z.enum(["en", "ta", "hi", "de", "fr"]),
+        language: z.enum(["en", "ta", "hi", "ur", "de", "fr"]),
         description: z.string().min(10, t.portal.validationDesc),
       }),
     [t.portal.validationDesc, t.portal.validationSubject]
