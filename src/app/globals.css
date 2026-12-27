@@ -3,54 +3,54 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
+  --background: #faf8f4;
+  --foreground: #1a1916;
   --card: #ffffff;
-  --card-foreground: #09090b;
+  --card-foreground: #1a1916;
   --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #4f46e5;
+  --popover-foreground: #1a1916;
+  --primary: #b4431e;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #ef4444;
+  --secondary: #f1ede6;
+  --secondary-foreground: #1a1916;
+  --muted: #f1ede6;
+  --muted-foreground: #5c5850;
+  --accent: #ede8df;
+  --accent-foreground: #1a1916;
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #4f46e5;
+  --border: #e4dfd5;
+  --input: #dcd6ca;
+  --ring: #b4431e;
   --radius: 0.5rem;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #18181b;
-  --sidebar-border: #e4e4e7;
+  --sidebar: #f5f2ec;
+  --sidebar-foreground: #1a1916;
+  --sidebar-border: #e4dfd5;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #111114;
-  --card-foreground: #fafafa;
-  --popover: #111114;
-  --popover-foreground: #fafafa;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #1c1c21;
-  --secondary-foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #1c1c21;
-  --accent-foreground: #fafafa;
+  --background: #141311;
+  --foreground: #f5f3ee;
+  --card: #1c1b18;
+  --card-foreground: #f5f3ee;
+  --popover: #1c1b18;
+  --popover-foreground: #f5f3ee;
+  --primary: #e06d44;
+  --primary-foreground: #141311;
+  --secondary: #262420;
+  --secondary-foreground: #f5f3ee;
+  --muted: #22201c;
+  --muted-foreground: #b2aba0;
+  --accent: #2a2823;
+  --accent-foreground: #f5f3ee;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #6366f1;
-  --sidebar: #0c0c0f;
-  --sidebar-foreground: #fafafa;
-  --sidebar-border: #1e1e24;
+  --border: #2e2b25;
+  --input: #343029;
+  --ring: #e06d44;
+  --sidebar: #181714;
+  --sidebar-foreground: #f5f3ee;
+  --sidebar-border: #2a2721;
 }
 
 @theme inline {
@@ -76,7 +76,7 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --font-sans: var(--font-geist-sans), var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans), var(--font-script-font, sans-serif), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -95,7 +95,17 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle custom scrollbars for Linear-like density */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

@@ -1,0 +1,62 @@
+{
+  "suggestedCountry": "IN",
+  "countries": [
+    {
+      "code": "IN",
+      "name": "India",
+      "nativeName": "भारत / India",
+      "languages": [
+        { "code": "en", "nativeName": "English", "englishName": "English", "status": "reviewed", "dir": "ltr", "script": "latin" },
+        { "code": "ta", "nativeName": "தமிழ்", "englishName": "Tamil", "status": "reviewed", "dir": "ltr", "script": "tamil" },
+        { "code": "hi", "nativeName": "हिन्दी", "englishName": "Hindi", "status": "reviewed", "dir": "ltr", "script": "devanagari" },
+        { "code": "ur", "nativeName": "اردو", "englishName": "Urdu", "status": "beta", "dir": "rtl", "script": "arabic" },
+        { "code": "as", "nativeName": "অসমীয়া", "englishName": "Assamese", "status": "unavailable", "dir": "ltr", "script": "bengali" },
+        { "code": "bn", "nativeName": "বাংলা", "englishName": "Bengali", "status": "unavailable", "dir": "ltr", "script": "bengali" },
+        { "code": "brx", "nativeName": "बड़ो", "englishName": "Bodo", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "doi", "nativeName": "डोगरी", "englishName": "Dogri", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "gu", "nativeName": "ગુજરાતી", "englishName": "Gujarati", "status": "unavailable", "dir": "ltr", "script": "gujarati" },
+        { "code": "kn", "nativeName": "ಕನ್ನಡ", "englishName": "Kannada", "status": "unavailable", "dir": "ltr", "script": "kannada" },
+        { "code": "ks", "nativeName": "कॉशुर / کٲشُر", "englishName": "Kashmiri", "status": "unavailable", "dir": "rtl", "script": "arabic" },
+        { "code": "kok", "nativeName": "कोंकणी", "englishName": "Konkani", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "mai", "nativeName": "मैथिली", "englishName": "Maithili", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "ml", "nativeName": "മലയാളം", "englishName": "Malayalam", "status": "unavailable", "dir": "ltr", "script": "malayalam" },
+        { "code": "mr", "nativeName": "मराठी", "englishName": "Marathi", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "mni", "nativeName": "মৈতৈলোন্", "englishName": "Manipuri", "status": "unavailable", "dir": "ltr", "script": "bengali" },
+        { "code": "ne", "nativeName": "नेपाली", "englishName": "Nepali", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "or", "nativeName": "ଓଡ଼ିଆ", "englishName": "Odia", "status": "unavailable", "dir": "ltr", "script": "oriya" },
+        { "code": "pa", "nativeName": "ਪੰਜਾਬੀ", "englishName": "Punjabi", "status": "unavailable", "dir": "ltr", "script": "gurmukhi" },
+        { "code": "sa", "nativeName": "संस्कृतम्", "englishName": "Sanskrit", "status": "unavailable", "dir": "ltr", "script": "devanagari" },
+        { "code": "sat", "nativeName": "ᱥᱟᱱᱛᱟᱲᱤ", "englishName": "Santali", "status": "unavailable", "dir": "ltr", "script": "ol-chiki" },
+        { "code": "sd", "nativeName": "سنڌي", "englishName": "Sindhi", "status": "unavailable", "dir": "rtl", "script": "arabic" },
+        { "code": "te", "nativeName": "తెలుగు", "englishName": "Telugu", "status": "unavailable", "dir": "ltr", "script": "telugu" }
+      ]
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "nativeName": "Deutschland",
+      "languages": [
+        { "code": "de", "nativeName": "Deutsch", "englishName": "German", "status": "reviewed", "dir": "ltr", "script": "latin" },
+        { "code": "en", "nativeName": "English", "englishName": "English", "status": "reviewed", "dir": "ltr", "script": "latin" }
+      ]
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "nativeName": "France",
+      "languages": [
+        { "code": "fr", "nativeName": "Français", "englishName": "French", "status": "reviewed", "dir": "ltr", "script": "latin" },
+        { "code": "en", "nativeName": "English", "englishName": "English", "status": "reviewed", "dir": "ltr", "script": "latin" }
+      ]
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates",
+      "nativeName": "الإمارات العربية المتحدة",
+      "languages": [
+        { "code": "ar", "nativeName": "العربية", "englishName": "Arabic", "status": "unavailable", "dir": "rtl", "script": "arabic" },
+        { "code": "en", "nativeName": "English", "englishName": "English", "status": "reviewed", "dir": "ltr", "script": "latin" }
+      ]
+    }
+  ]
+}

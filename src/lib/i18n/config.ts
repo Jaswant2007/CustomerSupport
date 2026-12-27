@@ -1,4 +1,4 @@
-export const SUPPORTED_LOCALES = ["en", "ta", "hi", "de", "fr"] as const;
+export const SUPPORTED_LOCALES = ["en", "ta", "hi", "ur", "de", "fr"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export interface LocaleMeta {
@@ -6,24 +6,24 @@ export interface LocaleMeta {
   nativeName: string;
   englishName: string;
   dir: "ltr" | "rtl";
+  script: "latin" | "tamil" | "devanagari" | "arabic";
 }
 
 export const LOCALE_META: Record<SupportedLocale, LocaleMeta> = {
-  en: { code: "en", nativeName: "English", englishName: "English", dir: "ltr" },
-  ta: { code: "ta", nativeName: "தமிழ்", englishName: "Tamil", dir: "ltr" },
-  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr" },
-  de: { code: "de", nativeName: "Deutsch", englishName: "German", dir: "ltr" },
-  fr: { code: "fr", nativeName: "Français", englishName: "French", dir: "ltr" },
+  en: { code: "en", nativeName: "English", englishName: "English", dir: "ltr", script: "latin" },
+  ta: { code: "ta", nativeName: "தமிழ்", englishName: "Tamil", dir: "ltr", script: "tamil" },
+  hi: { code: "hi", nativeName: "हिन्दी", englishName: "Hindi", dir: "ltr", script: "devanagari" },
+  ur: { code: "ur", nativeName: "اردو", englishName: "Urdu", dir: "rtl", script: "arabic" },
+  de: { code: "de", nativeName: "Deutsch", englishName: "German", dir: "ltr", script: "latin" },
+  fr: { code: "fr", nativeName: "Français", englishName: "French", dir: "ltr", script: "latin" },
 };
 
 export const DEFAULT_LOCALE: SupportedLocale = "en";
 export const LOCALE_STORAGE_KEY = "orvexa_locale";
+export const COUNTRY_STORAGE_KEY = "orvexa_country";
 export const LOCALE_COOKIE_NAME = "orvexa_locale";
+export const COUNTRY_COOKIE_NAME = "orvexa_country";
 
-/**
- * Server- and client-safe locale validation.
- * Falls back to DEFAULT_LOCALE if an unsupported code is supplied.
- */
 export function validateLocale(input: unknown): SupportedLocale {
   if (typeof input !== "string") return DEFAULT_LOCALE;
   const normalized = input.toLowerCase().split("-")[0];

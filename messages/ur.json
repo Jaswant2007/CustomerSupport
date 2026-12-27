@@ -1,0 +1,101 @@
+{
+  "brand": {
+    "name": "Orvexa",
+    "tagline": "جدید، ذہین مواصلات"
+  },
+  "common": {
+    "demoBanner": "ڈیمو ورک اسپیس – نمونہ ڈیٹا۔ اصل کمپنی ریکارڈز کے لیے سائن ان ضروری ہے اور ہر کمپنی الگ رکھی جاتی ہے۔",
+    "search": "تلاش کریں",
+    "searchShortcut": "تلاش کریں یا جائیں...",
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ کریں",
+    "submit": "جمع کرائیں",
+    "close": "بند کریں",
+    "back": "واپس",
+    "reset": "ری سیٹ",
+    "loading": "لوڈ ہو رہا ہے...",
+    "noData": "ابھی کوئی ڈیٹا نہیں",
+    "language": "زبان",
+    "company": "کمپنی",
+    "switchWorkspace": "ورک اسپیس بدلیں",
+    "original": "اصل پیغام",
+    "translated": "ترجمہ شدہ",
+    "verifiedPolicy": "منظور شدہ پالیسی",
+    "unverifiedTranslation": "غیر تصدیق شدہ مشینی ترجمہ",
+    "humanReviewRequired": "انسانی منظوری درکار ہے"
+  },
+  "picker": {
+    "buttonLabel": "علاقہ اور زبان",
+    "suggested": "تجویز کردہ",
+    "searchCountry": "ملک تلاش کریں...",
+    "searchLanguage": "زبان تلاش کریں...",
+    "selectCountry": "ملک منتخب کریں",
+    "selectLanguage": "زبان منتخب کریں",
+    "beta": "بیٹا",
+    "noMatches": "کوئی ملک یا زبان نہیں ملی"
+  },
+  "nav": {
+    "features": "خصوصیات",
+    "howItWorks": "یہ کیسے کام کرتا ہے",
+    "faq": "سوالات",
+    "knowledgeBase": "نالج بیس",
+    "analytics": "زبان کا تجزیہ",
+    "customerPortal": "کسٹمر پورٹل",
+    "adminWorkspace": "ایڈمن ورک اسپیس",
+    "signIn": "سائن ان",
+    "getStarted": "شروع کریں",
+    "dashboard": "ڈیش بورڈ",
+    "inbox": "کثیر لسانی ان باکس",
+    "knowledge": "نالج بیس",
+    "languageAnalytics": "زبان کا تجزیہ",
+    "customers": "صارفین",
+    "settings": "کمپنی سیٹنگز",
+    "myTickets": "میرے ٹکٹس",
+    "newTicket": "نیا ٹکٹ",
+    "helpCenter": "مدد کے مضامین",
+    "profileSettings": "پروفائل اور زبان",
+    "authAccess": "لاگ ان اور ڈیمو"
+  },
+  "statuses": {
+    "submitted": "جمع کرایا گیا",
+    "received": "موصول ہوا",
+    "assigned": "تفویض کیا گیا",
+    "waiting_for_customer": "صارف کا انتظار",
+    "resolved": "حل ہو گیا"
+  },
+  "priorities": {
+    "urgent": "فوری",
+    "high": "زیادہ",
+    "medium": "درمیانہ",
+    "low": "کم"
+  },
+  "sentiments": {
+    "Urgent": "فوری",
+    "Frustrated": "مایوس",
+    "Neutral": "غیر جانبدار",
+    "Positive": "مثبت"
+  },
+  "landing": {
+    "heroHeadline": "وہ تمل میں لکھتے ہیں۔ آپ انگریزی میں جواب دیتے ہیں۔ وہ تمل میں پڑھتے ہیں۔",
+    "heroSubtitle": "Orvexa ہر صارف کے اصل الفاظ محفوظ رکھتا ہے اور آپ کی سپورٹ ٹیم کو درست ترجمہ، منظور شدہ پالیسیوں پر مبنی ڈرافٹ، اور صارف کی زبان میں جواب دینے میں مدد کرتا ہے۔",
+    "primaryCta": "لائیو ڈیمو آزمائیں",
+    "secondaryCta": "دیکھیں یہ کیسے کام کرتا ہے",
+    "whyOrvexaTitle": "Orvexa کیوں",
+    "whyOrvexaBody": "orbis (دنیا) اور vox (آواز) سے متاثر: ہر آواز سنی اور سمجھی جائے۔",
+    "footerCopy": "Orvexa — کثیر لسانی کسٹمر سپورٹ۔"
+  },
+  "portal": {
+    "title": "کسٹمر سپورٹ پورٹل",
+    "subtitle": "اپنی پسندیدہ زبان میں درخواستیں جمع کرائیں اور جوابات حاصل کریں۔",
+    "newTicketBtn": "ٹکٹ جمع کرائیں",
+    "preferredLangLabel": "آپ کی پسندیدہ زبان",
+    "openRequests": "جمع / موصول",
+    "inReview": "جائزے میں",
+    "resolved": "حل شدہ",
+    "chatTitle": "Orvexa سپورٹ سے پوچھیں",
+    "chatSubtitle": "جوابات منظور شدہ مدد کے مضامین پر مبنی ہیں۔ اکاؤنٹ کے سوالات کے لیے سائن ان کریں۔",
+    "chatPlaceholder": "اپنی زبان میں سوال پوچھیں...",
+    "chatSend": "بھیجیں",
+    "chatOfferHuman": "انسانی ایجنٹ سے رابطہ کریں"
+  }
+}

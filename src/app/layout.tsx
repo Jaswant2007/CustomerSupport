@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  Noto_Sans,
-  Noto_Sans_Devanagari,
-  Noto_Sans_Tamil,
-} from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -25,22 +19,10 @@ const notoSans = Noto_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
-const notoTamil = Noto_Sans_Tamil({
-  variable: "--font-noto-tamil",
-  subsets: ["tamil"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const notoDevanagari = Noto_Sans_Devanagari({
-  variable: "--font-noto-devanagari",
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
-  title: "Orvexa — Modern, intelligent communication",
+  title: "Orvexa | Multilingual customer support",
   description:
-    "Multilingual AI customer support platform supporting English, Tamil, Hindi, German, and French.",
+    "Multilingual AI customer support platform. Customers write in their language, agents read and reply in theirs, originals are always preserved.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -48,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSans.variable} ${notoTamil.variable} ${notoDevanagari.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <Providers>{children}</Providers>

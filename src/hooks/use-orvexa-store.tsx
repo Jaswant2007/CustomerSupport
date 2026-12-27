@@ -10,6 +10,8 @@ import React, {
 } from "react";
 import { toast } from "sonner";
 import {
+  COUNTRY_COOKIE_NAME,
+  COUNTRY_STORAGE_KEY,
   DEFAULT_LOCALE,
   LOCALE_COOKIE_NAME,
   LOCALE_META,
@@ -17,6 +19,7 @@ import {
   validateLocale,
   type SupportedLocale,
 } from "@/lib/i18n/config";
+import { SUGGESTED_COUNTRY_CODE } from "@/lib/i18n/regions";
 import { getMessages, type Messages } from "@/lib/i18n/dictionaries";
 import {
   DEMO_USERS,
@@ -61,6 +64,8 @@ interface CreateArticleInput {
 interface OrvexaContextValue {
   locale: SupportedLocale;
   setLocale: (loc: SupportedLocale) => void;
+  countryCode: string;
+  setCountryCode: (code: string) => void;
   t: Messages;
   companies: Company[];
   activeCompany: Company;
@@ -112,6 +117,7 @@ const OrvexaContext = createContext<OrvexaContextValue | undefined>(undefined);
 
 export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<SupportedLocale>(DEFAULT_LOCALE);
+  const [countryCode, setCountryCodeState] = useState<string>(SUGGESTED_COUNTRY_CODE);
   const [companies, setCompanies] = useState<Company[]>(INITIAL_COMPANIES);
   const [activeCompanyId, setActiveCompanyId] = useState<string>(
     INITIAL_COMPANIES[0].id
@@ -134,6 +140,9 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   // Hydrate saved locale or detect browser default for first-time visitors
   useEffect(() => {
     try {
+      const savedCountry = localStorage.getItem(COUNTRY_STORAGE_KEY);
+      if (savedCountry) setCountryCodeState(savedCountry);
+
       const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
       if (saved) {
         const valid = validateLocale(saved);
@@ -163,6 +172,16 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const setCountryCode = useCallback((code: string) => {
+    setCountryCodeState(code);
+    try {
+      localStorage.setItem(COUNTRY_STORAGE_KEY, code);
+      document.cookie = `${COUNTRY_COOKIE_NAME}=${code}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const setLocale = useCallback((next: SupportedLocale) => {
@@ -550,6 +569,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
             en: `New ticket: ${newTicket.number}`,
             ta: `புதிய கோரிக்கை: ${newTicket.number}`,
             hi: `नया टिकट: ${newTicket.number}`,
+            ur: `نیا ٹکٹ: ${newTicket.number}`,
             de: `Neues Ticket: ${newTicket.number}`,
             fr: `Nouveau ticket : ${newTicket.number}`,
           },
@@ -557,6 +577,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
             en: newTicket.subject,
             ta: newTicket.subject,
             hi: newTicket.subject,
+            ur: newTicket.subject,
             de: newTicket.subject,
             fr: newTicket.subject,
           },
@@ -774,6 +795,8 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
     () => ({
       locale,
       setLocale,
+      countryCode,
+      setCountryCode,
       t,
       companies,
       activeCompany,
@@ -805,6 +828,8 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
     [
       locale,
       setLocale,
+      countryCode,
+      setCountryCode,
       t,
       companies,
       activeCompany,
