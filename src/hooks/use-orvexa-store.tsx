@@ -22,7 +22,7 @@ import {
 import { SUGGESTED_COUNTRY_CODE } from "@/lib/i18n/regions";
 import { getMessages, type Messages } from "@/lib/i18n/dictionaries";
 import {
-  DEMO_USERS,
+  DEFAULT_EMPTY_COMPANY,
   INITIAL_AUDIT_EVENTS,
   INITIAL_COMPANIES,
   INITIAL_KNOWLEDGE_ARTICLES,
@@ -79,7 +79,7 @@ interface OrvexaContextValue {
   articles: KnowledgeArticle[];
   notifications: NotificationItem[];
   auditEvents: AuditEvent[];
-  currentUser: User;
+  currentUser: User | null;
   commandOpen: boolean;
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
   selectedTicketId: string | null;
@@ -105,9 +105,9 @@ interface OrvexaContextValue {
     email: string,
     name: string,
     role: UserRole,
-    companyName?: string,
-    isDemo?: boolean
+    companyName?: string
   ) => void;
+  logoutUser: () => void;
   updateProfile: (
     updates: Partial<Pick<User, "name" | "email" | "preferredLanguage">>
   ) => void;
@@ -119,9 +119,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<SupportedLocale>(DEFAULT_LOCALE);
   const [countryCode, setCountryCodeState] = useState<string>(SUGGESTED_COUNTRY_CODE);
   const [companies, setCompanies] = useState<Company[]>(INITIAL_COMPANIES);
-  const [activeCompanyId, setActiveCompanyId] = useState<string>(
-    INITIAL_COMPANIES[0].id
-  );
+  const [activeCompanyId, setActiveCompanyId] = useState<string>("");
   const [allTickets, setAllTickets] = useState<Ticket[]>(INITIAL_TICKETS);
   const [allArticles, setAllArticles] = useState<KnowledgeArticle[]>(
     INITIAL_KNOWLEDGE_ARTICLES
@@ -131,13 +129,10 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   );
   const [allAuditEvents, setAllAuditEvents] =
     useState<AuditEvent[]>(INITIAL_AUDIT_EVENTS);
-  const [currentUser, setCurrentUser] = useState<User>(DEMO_USERS.admin);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
-    INITIAL_TICKETS[0]?.id ?? null
-  );
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
 
-  // Hydrate saved locale or detect browser default for first-time visitors
   useEffect(() => {
     try {
       const savedCountry = localStorage.getItem(COUNTRY_STORAGE_KEY);
@@ -162,7 +157,6 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Global Ctrl/Cmd + K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -187,7 +181,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   const setLocale = useCallback((next: SupportedLocale) => {
     const valid = validateLocale(next);
     setLocaleState(valid);
-    setCurrentUser((prev) => ({ ...prev, preferredLanguage: valid }));
+    setCurrentUser((prev) => (prev ? { ...prev, preferredLanguage: valid } : null));
     try {
       localStorage.setItem(LOCALE_STORAGE_KEY, valid);
       document.cookie = `${LOCALE_COOKIE_NAME}=${valid}; path=/; max-age=31536000; SameSite=Lax`;
@@ -201,26 +195,41 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
   const t = useMemo(() => getMessages(locale), [locale]);
 
   const activeCompany = useMemo(
-    () => companies.find((c) => c.id === activeCompanyId) ?? companies[0],
+    () =>
+      companies.find((c) => c.id === activeCompanyId) ??
+      companies[0] ??
+      DEFAULT_EMPTY_COMPANY,
     [companies, activeCompanyId]
   );
 
-  // Strict tenant isolation: filter every collection by activeCompany.id
+  // Strict tenant isolation: only return data when a real company exists and matches
   const tickets = useMemo(
-    () => allTickets.filter((tk) => tk.companyId === activeCompany.id),
-    [allTickets, activeCompany.id]
+    () =>
+      currentUser
+        ? allTickets.filter((tk) => tk.companyId === activeCompany.id)
+        : [],
+    [allTickets, activeCompany.id, currentUser]
   );
   const articles = useMemo(
-    () => allArticles.filter((a) => a.companyId === activeCompany.id),
-    [allArticles, activeCompany.id]
+    () =>
+      currentUser
+        ? allArticles.filter((a) => a.companyId === activeCompany.id)
+        : [],
+    [allArticles, activeCompany.id, currentUser]
   );
   const notifications = useMemo(
-    () => allNotifications.filter((n) => n.companyId === activeCompany.id),
-    [allNotifications, activeCompany.id]
+    () =>
+      currentUser
+        ? allNotifications.filter((n) => n.companyId === activeCompany.id)
+        : [],
+    [allNotifications, activeCompany.id, currentUser]
   );
   const auditEvents = useMemo(
-    () => allAuditEvents.filter((a) => a.companyId === activeCompany.id),
-    [allAuditEvents, activeCompany.id]
+    () =>
+      currentUser
+        ? allAuditEvents.filter((a) => a.companyId === activeCompany.id)
+        : [],
+    [allAuditEvents, activeCompany.id, currentUser]
   );
 
   const appendAudit = useCallback(
@@ -256,7 +265,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       setActiveCompanyId(companyId);
       const firstTicket = allTickets.find((tk) => tk.companyId === companyId);
       setSelectedTicketId(firstTicket?.id ?? null);
-      toast.success(`${target.name}`);
+      toast.success(target.name);
     },
     [allTickets, companies]
   );
@@ -267,6 +276,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
         Pick<Company, "defaultLanguage" | "supportedLanguages" | "aiInstructions">
       >
     ) => {
+      if (!currentUser) return;
       setCompanies((prev) =>
         prev.map((c) =>
           c.id === activeCompany.id ? { ...c, ...updates } : c
@@ -281,11 +291,12 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       );
       toast.success(t.settings.savedToast);
     },
-    [activeCompany.id, activeCompany.name, appendAudit, currentUser.name, t.settings.savedToast]
+    [activeCompany.id, activeCompany.name, appendAudit, currentUser, t.settings.savedToast]
   );
 
   const updateTicketStatus = useCallback(
     (ticketId: string, status: TicketStatus) => {
+      if (!currentUser) return;
       setAllTickets((prev) =>
         prev.map((tk) => {
           if (tk.id !== ticketId || tk.companyId !== activeCompany.id) return tk;
@@ -302,11 +313,12 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       );
       toast.success(t.statuses[status]);
     },
-    [activeCompany.id, appendAudit, currentUser.name, t.statuses]
+    [activeCompany.id, appendAudit, currentUser, t.statuses]
   );
 
   const updateTicketPriority = useCallback(
     (ticketId: string, priority: TicketPriority) => {
+      if (!currentUser) return;
       setAllTickets((prev) =>
         prev.map((tk) => {
           if (tk.id !== ticketId || tk.companyId !== activeCompany.id) return tk;
@@ -323,11 +335,12 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       );
       toast.success(t.priorities[priority]);
     },
-    [activeCompany.id, appendAudit, currentUser.name, t.priorities]
+    [activeCompany.id, appendAudit, currentUser, t.priorities]
   );
 
   const updateTicketLanguage = useCallback(
     (ticketId: string, language: SupportedLocale) => {
+      if (!currentUser) return;
       setAllTickets((prev) =>
         prev.map((tk) => {
           if (tk.id !== ticketId || tk.companyId !== activeCompany.id) return tk;
@@ -349,7 +362,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       );
       toast.success(LOCALE_META[language].nativeName);
     },
-    [activeCompany.id, appendAudit, currentUser.name]
+    [activeCompany.id, appendAudit, currentUser]
   );
 
   const sendReply = useCallback(
@@ -360,6 +373,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       sourceLang: SupportedLocale,
       simulateTranslationFailure = false
     ) => {
+      if (!currentUser) return;
       const trimmed = content.trim();
       if (!trimmed) return;
 
@@ -445,7 +459,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       appendAudit(
         activeCompany.id,
         senderName,
-        `replied (${sourceLang.toUpperCase()} → ${targetLang.toUpperCase()}) on`,
+        `replied (${sourceLang.toUpperCase()} -> ${targetLang.toUpperCase()}) on`,
         targetTicket.number,
         translationStatus === "unavailable" ? "Fallback" : "Success",
         ticketId
@@ -462,8 +476,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       activeCompany.id,
       allTickets,
       appendAudit,
-      currentUser.id,
-      currentUser.name,
+      currentUser,
       t.inbox.sendReply,
       t.inbox.translationFallback,
     ]
@@ -492,7 +505,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
 
   const createTicket = useCallback(
     async (input: CreateTicketInput): Promise<Ticket> => {
-      const nextNum = 1043 + allTickets.length;
+      const nextNum = 1001 + allTickets.length;
       const ticketId = `tkt-${Date.now()}`;
       const nowIso = new Date().toISOString();
 
@@ -520,8 +533,9 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const customer =
-        currentUser.role === "customer" ? currentUser : DEMO_USERS.customer;
+      const customerName = currentUser?.name ?? "Customer";
+      const customerEmail = currentUser?.email ?? "";
+      const customerId = currentUser?.id ?? `cust-${Date.now()}`;
 
       const newTicket: Ticket = {
         id: ticketId,
@@ -531,12 +545,12 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
         status: "submitted",
         priority: input.priority,
         category: input.category,
-        customerId: customer.id,
-        customerName: customer.name,
-        customerEmail: customer.email,
+        customerId,
+        customerName,
+        customerEmail,
         customerLanguage: input.language,
         detectedLanguage: input.language,
-        assigneeName: "Ananya Krishnan",
+        assigneeName: "Unassigned",
         createdAt: nowIso,
         updatedAt: nowIso,
         messages: [
@@ -544,8 +558,8 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
             id: `msg-${Date.now()}`,
             ticketId,
             companyId: activeCompany.id,
-            senderId: customer.id,
-            senderName: customer.name,
+            senderId: customerId,
+            senderName: customerName,
             senderRole: "customer",
             originalContent: input.description,
             sourceLanguage: input.language,
@@ -590,7 +604,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
 
       appendAudit(
         activeCompany.id,
-        customer.name,
+        customerName,
         `submitted ticket (${input.language.toUpperCase()})`,
         newTicket.number,
         "Success",
@@ -605,6 +619,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
 
   const createArticle = useCallback(
     (input: CreateArticleInput) => {
+      if (!currentUser) return;
       const today = new Date().toISOString().slice(0, 10);
       const article: KnowledgeArticle = {
         id: `kb-${Date.now()}`,
@@ -638,7 +653,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       );
       toast.success(t.common.save);
     },
-    [activeCompany.id, appendAudit, currentUser.name, t.common.save]
+    [activeCompany.id, appendAudit, currentUser, t.common.save]
   );
 
   const translateArticleToLocale = useCallback(
@@ -672,7 +687,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
                     locale: targetLocale,
                     title: `[${targetLocale.toUpperCase()}] ${a.sourceTitle}`,
                     content: data?.translatedContent ?? a.sourceContent,
-                    isVerifiedPolicy: false, // Machine translation is NOT auto-approved
+                    isVerifiedPolicy: false,
                     translationStatus: "machine",
                     updatedAt: today,
                   },
@@ -738,18 +753,17 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       email: string,
       name: string,
       role: UserRole,
-      companyName?: string,
-      isDemo = true
+      companyName?: string
     ) => {
-      if (companyName && role === "admin") {
+      const compName = companyName?.trim();
+      if (compName) {
         const newCompId = `comp-${Date.now()}`;
         const newCompany: Company = {
           id: newCompId,
-          name: companyName,
+          name: compName,
           defaultLanguage: locale,
-          supportedLanguages: ["en", "ta", "hi", "de", "fr"],
-          aiInstructions:
-            "Verify customer records before confirming refunds or order changes.",
+          supportedLanguages: ["en", "ta", "hi", "ur", "de", "fr"],
+          aiInstructions: "",
           glossaryTerms: [],
         };
         setCompanies((prev) => [...prev, newCompany]);
@@ -762,30 +776,41 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
           role,
           companyId: newCompId,
           preferredLanguage: locale,
-          isDemoSession: isDemo,
+          isDemoSession: false,
         });
         return;
       }
 
+      const targetCompany = companies[0] ?? DEFAULT_EMPTY_COMPANY;
+      if (companies.length === 0) {
+        setCompanies([targetCompany]);
+        setActiveCompanyId(targetCompany.id);
+      }
+
       setCurrentUser({
         id: `usr-${Date.now()}`,
-        name: name || (role === "customer" ? "Karthik Sundaram" : "Ananya Krishnan"),
+        name,
         email,
         role,
-        companyId: activeCompany.id,
+        companyId: targetCompany.id,
         preferredLanguage: locale,
-        isDemoSession: isDemo,
+        isDemoSession: false,
       });
     },
-    [activeCompany.id, locale]
+    [companies, locale]
   );
+
+  const logoutUser = useCallback(() => {
+    setCurrentUser(null);
+    setSelectedTicketId(null);
+  }, []);
 
   const updateProfile = useCallback(
     (updates: Partial<Pick<User, "name" | "email" | "preferredLanguage">>) => {
       if (updates.preferredLanguage) {
         setLocale(updates.preferredLanguage);
       }
-      setCurrentUser((prev) => ({ ...prev, ...updates }));
+      setCurrentUser((prev) => (prev ? { ...prev, ...updates } : null));
       toast.success(t.settings.savedToast);
     },
     [setLocale, t.settings.savedToast]
@@ -823,6 +848,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       markNotificationRead,
       markAllNotificationsRead,
       loginUser,
+      logoutUser,
       updateProfile,
     }),
     [
@@ -854,6 +880,7 @@ export function OrvexaProvider({ children }: { children: React.ReactNode }) {
       markNotificationRead,
       markAllNotificationsRead,
       loginUser,
+      logoutUser,
       updateProfile,
     ]
   );
