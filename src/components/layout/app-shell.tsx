@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import {
   ArrowLeftRight,
   Building2,
-  Info,
+  LogIn,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -52,6 +52,7 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const {
     currentUser,
+    logoutUser,
     setCommandOpen,
     companies,
     activeCompany,
@@ -64,7 +65,7 @@ export function AppShell({
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden md:flex flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-200 shrink-0",
+          "hidden md:flex flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-150 shrink-0",
           collapsed ? "w-[64px]" : "w-[244px]"
         )}
       >
@@ -122,7 +123,7 @@ export function AppShell({
                 href={item.href}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+                  "flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors duration-150",
                   active
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -149,7 +150,7 @@ export function AppShell({
           <Link
             href={switchHref}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
+              "flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors duration-150",
               collapsed && "justify-center px-2"
             )}
           >
@@ -157,16 +158,30 @@ export function AppShell({
             {!collapsed && <span>{switchLabel}</span>}
           </Link>
 
-          <Link
-            href="/login"
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
-              collapsed && "justify-center px-2"
-            )}
-          >
-            <LogOut className="h-3.5 w-3.5 shrink-0" />
-            {!collapsed && <span>{t.nav.authAccess}</span>}
-          </Link>
+          {currentUser ? (
+            <button
+              type="button"
+              onClick={logoutUser}
+              className={cn(
+                "flex w-full min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors duration-150 cursor-pointer",
+                collapsed && "justify-center px-2"
+              )}
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed && <span>{t.nav.signIn}</span>}
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className={cn(
+                "flex min-h-[44px] items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors duration-150",
+                collapsed && "justify-center px-2"
+              )}
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed && <span>{t.nav.signIn}</span>}
+            </Link>
+          )}
         </div>
       </aside>
 
@@ -187,9 +202,10 @@ export function AppShell({
               <Logo href="/" />
               <Button
                 variant="ghost"
-                size="icon-sm"
+                size="icon"
                 onClick={() => setMobileOpen(false)}
                 aria-label={t.common.close}
+                className="min-h-[44px] min-w-[44px]"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -208,7 +224,7 @@ export function AppShell({
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                      "flex min-h-[44px] items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
                       active
                         ? "bg-primary/10 text-primary"
                         : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -224,7 +240,7 @@ export function AppShell({
               <Link
                 href={switchHref}
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent"
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
                 <span>{switchLabel}</span>
@@ -232,10 +248,10 @@ export function AppShell({
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>{t.nav.authAccess}</span>
+                <LogIn className="h-3.5 w-3.5" />
+                <span>{t.nav.signIn}</span>
               </Link>
             </div>
           </aside>
@@ -244,44 +260,40 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-center gap-2 border-b border-amber-500/25 bg-amber-500/10 px-4 py-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
-          <Info className="h-3.5 w-3.5 shrink-0" />
-          <span>{t.common.demoBanner}</span>
-        </div>
-
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md">
+        <header className="sticky top-0 z-30 flex min-h-[60px] items-center justify-between gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
-              size="icon-sm"
-              className="md:hidden"
+              size="icon"
+              className="md:hidden min-h-[44px] min-w-[44px]"
               onClick={() => setMobileOpen(true)}
               aria-label="Menu"
             >
               <Menu className="h-4 w-4" />
             </Button>
 
-            {/* Tenant Switcher */}
-            <div className="flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
-              <Select
-                aria-label={t.common.company}
-                value={activeCompany.id}
-                onChange={(e) => switchCompany(e.target.value)}
-                className="h-8 w-36 sm:w-44 text-xs"
-              >
-                {companies.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
+            {companies.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <Building2 className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
+                <Select
+                  aria-label={t.common.company}
+                  value={activeCompany.id}
+                  onChange={(e) => switchCompany(e.target.value)}
+                  className="min-h-[44px] sm:min-h-[36px] w-36 sm:w-44 text-xs"
+                >
+                  {companies.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
 
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="hidden lg:flex h-8 w-52 items-center justify-between rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted/80 cursor-pointer"
+              className="hidden lg:flex min-h-[44px] sm:min-h-[36px] w-52 items-center justify-between rounded-md border border-border bg-muted/40 px-2.5 text-xs text-muted-foreground hover:bg-muted/80 cursor-pointer"
             >
               <span className="flex items-center gap-2 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0" />
@@ -296,18 +308,26 @@ export function AppShell({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <LanguageSelector ariaLabel={t.common.language} />
             <NotificationsPopover />
-            <ThemeToggle />
-            <div className="hidden sm:flex items-center gap-2 border-l border-border pl-2.5 ml-1">
-              <Avatar name={currentUser.name} size="sm" />
-              <div className="hidden xl:block leading-tight">
-                <p className="text-xs font-medium text-foreground">
-                  {currentUser.name}
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  {activeCompany.name}
-                </p>
+            <ThemeToggle className="min-h-[44px] min-w-[44px]" />
+            {currentUser ? (
+              <div className="hidden sm:flex items-center gap-2 border-l border-border pl-2.5 ml-1">
+                <Avatar name={currentUser.name} size="sm" />
+                <div className="hidden xl:block leading-tight">
+                  <p className="text-xs font-medium text-foreground">
+                    {currentUser.name}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {activeCompany.name}
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <Link href="/login" className="hidden sm:inline-flex">
+                <Button variant="outline" className="min-h-[44px] text-xs">
+                  {t.nav.signIn}
+                </Button>
+              </Link>
+            )}
           </div>
         </header>
 
