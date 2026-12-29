@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Languages,
+  Lock,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
 import { Navbar } from "@/components/landing/navbar";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { Logo } from "@/components/layout/logo";
@@ -29,9 +36,9 @@ export default function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/admin/inbox" className="w-full sm:w-auto">
+                <Link href="/register" className="w-full sm:w-auto">
                   <Button size="lg" className="w-full sm:w-auto min-h-[44px] gap-2">
-                    {t.landing.primaryCta}
+                    {t.nav.getStarted}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -67,68 +74,74 @@ export default function LandingPage() {
               </p>
             </div>
 
-            {/* Feature 1: Text Left, Real UI Snippet Right */}
+            {/* Feature 1 */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-3">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
+                  <Languages className="h-5 w-5" />
+                </div>
                 <h3 className="text-xl font-semibold">{t.landing.feature1Title}</h3>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   {t.landing.feature1Desc}
                 </p>
               </div>
-              <div className="lg:col-span-6 rounded-lg border border-border bg-card p-5 space-y-3">
-                <div className="text-xs text-muted-foreground">
-                  {t.common.original} · हिन्दी (Hindi)
-                </div>
-                <p className="text-sm font-medium">
-                  &ldquo;मेरा रिफंड अभी तक नहीं मिला है&rdquo;
-                </p>
-                <div className="border-t border-border pt-3 text-xs text-muted-foreground">
-                  {t.common.translated} · English: &ldquo;I have not received my refund yet.&rdquo;
+              <div className="lg:col-span-6 rounded-lg border border-border bg-card p-6 flex items-center gap-4">
+                <Languages className="h-8 w-8 text-primary shrink-0" />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-foreground">
+                    {t.common.original} + {t.common.translated}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.inbox.detectedLanguage} · {t.inbox.viewOriginal} · {t.inbox.viewTranslated}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Feature 2: Real UI Snippet Left, Text Right */}
+            {/* Feature 2 */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 lg:order-2 space-y-3">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
                 <h3 className="text-xl font-semibold">{t.landing.feature2Title}</h3>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   {t.landing.feature2Desc}
                 </p>
               </div>
-              <div className="lg:col-span-6 lg:order-1 rounded-lg border border-border bg-card p-5 space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold">{t.inbox.aiKnowledge}</span>
-                  <span className="text-amber-700 dark:text-amber-300 font-medium">
+              <div className="lg:col-span-6 lg:order-1 rounded-lg border border-border bg-card p-6 flex items-center gap-4">
+                <ShieldCheck className="h-8 w-8 text-primary shrink-0" />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-foreground">
                     {t.common.humanReviewRequired}
-                  </span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.inbox.aiKnowledge} · {t.common.verifiedPolicy}
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Policy: Refund Verification &amp; Approval Policy
-                </p>
-                <p className="text-xs rounded bg-muted/60 p-3 text-foreground">
-                  &ldquo;A support team member must verify your transaction record before
-                  any refund can be approved.&rdquo;
-                </p>
               </div>
             </div>
 
-            {/* Feature 3: Text Left, Real UI Snippet Right */}
+            {/* Feature 3 */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-3">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
+                  <Building2 className="h-5 w-5" />
+                </div>
                 <h3 className="text-xl font-semibold">{t.landing.feature3Title}</h3>
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   {t.landing.feature3Desc}
                 </p>
               </div>
-              <div className="lg:col-span-6 rounded-lg border border-border bg-card p-5 space-y-2 text-xs">
-                <div className="flex justify-between py-1.5 border-b border-border">
-                  <span className="text-muted-foreground">Orvexa Retail</span>
-                  <span className="font-medium">en · ta · hi · ur · de · fr</span>
-                </div>
-                <div className="flex justify-between py-1.5">
-                  <span className="text-muted-foreground">NordicTech GmbH</span>
-                  <span className="font-medium">de · en · fr (isolated)</span>
+              <div className="lg:col-span-6 rounded-lg border border-border bg-card p-6 flex items-center gap-4">
+                <Lock className="h-8 w-8 text-primary shrink-0" />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-foreground">
+                    {t.common.company}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.dashboard.subtitle}
+                  </p>
                 </div>
               </div>
             </div>
@@ -182,9 +195,7 @@ export default function LandingPage() {
                 <details key={item.q} className="group p-5">
                   <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-sm font-semibold text-foreground">
                     <span>{item.q}</span>
-                    <span className="ml-4 text-muted-foreground group-open:rotate-45 transition-transform duration-150">
-                      +
-                    </span>
+                    <Plus className="ml-4 h-4 w-4 text-muted-foreground group-open:rotate-45 transition-transform duration-150 shrink-0" />
                   </summary>
                   <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                     {item.a}
@@ -205,22 +216,22 @@ export default function LandingPage() {
               {t.landing.finalCtaDesc}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link href="/admin/inbox">
+              <Link href="/register">
                 <Button size="lg" className="min-h-[44px] gap-2">
-                  {t.landing.primaryCta}
+                  {t.nav.getStarted}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/portal">
+              <Link href="/login">
                 <Button variant="outline" size="lg" className="min-h-[44px]">
-                  {t.nav.customerPortal}
+                  {t.nav.signIn}
                 </Button>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Why Orvexa (above footer) */}
+        {/* Why Orvexa */}
         <section className="bg-muted/30 py-12 border-b border-border">
           <div className="mx-auto max-w-3xl px-4 sm:px-6 text-center space-y-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">

@@ -53,8 +53,8 @@ export function Navbar() {
               {t.nav.signIn}
             </Button>
           </Link>
-          <Link href="/admin/inbox">
-            <Button className="min-h-[44px]">{t.landing.primaryCta}</Button>
+          <Link href="/register">
+            <Button className="min-h-[44px]">{t.nav.getStarted}</Button>
           </Link>
         </div>
 
@@ -108,9 +108,9 @@ export function Navbar() {
                 {t.nav.signIn}
               </Button>
             </Link>
-            <Link href="/admin/inbox" className="flex-1">
+            <Link href="/register" className="flex-1">
               <Button className="w-full min-h-[44px]">
-                {t.landing.primaryCta}
+                {t.nav.getStarted}
               </Button>
             </Link>
           </div>
