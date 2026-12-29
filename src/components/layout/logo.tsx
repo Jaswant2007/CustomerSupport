@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -16,16 +17,8 @@ export function Logo({ href = "/", collapsed = false, className }: LogoProps) {
         className
       )}
     >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-xs">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="2.2" />
-          <path
-            d="M15.5 15.5L19.5 19.5"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </svg>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-xs">
+        <MessagesSquare className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
       </span>
       {!collapsed && (
         <span className="text-[15px] font-semibold tracking-tight">Orvexa</span>
