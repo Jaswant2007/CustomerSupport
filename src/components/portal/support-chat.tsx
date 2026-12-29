@@ -46,7 +46,7 @@ export function SupportChat() {
           message: trimmed,
           locale,
           companyId: activeCompany.id,
-          isAuthenticated: !currentUser.isDemoSession || currentUser.role === "customer",
+          isAuthenticated: Boolean(currentUser),
           articles,
         }),
       });

@@ -9,8 +9,8 @@ import { useOrvexaStore } from "@/hooks/use-orvexa-store";
 
 export default function CustomerProfileSettingsPage() {
   const { currentUser, locale, updateProfile, t } = useOrvexaStore();
-  const [name, setName] = React.useState(currentUser.name);
-  const [email, setEmail] = React.useState(currentUser.email);
+  const [name, setName] = React.useState(currentUser?.name ?? "");
+  const [email, setEmail] = React.useState(currentUser?.email ?? "");
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();

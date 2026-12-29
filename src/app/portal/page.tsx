@@ -14,16 +14,18 @@ import { useOrvexaStore } from "@/hooks/use-orvexa-store";
 
 export default function CustomerPortalPage() {
   const router = useRouter();
-  const { tickets, activeCompany, t } = useOrvexaStore();
+  const { tickets, activeCompany, currentUser, t } = useOrvexaStore();
 
   const myTickets = React.useMemo(
     () =>
-      tickets.filter(
-        (tk) =>
-          tk.customerId === "cust-ta-1" ||
-          tk.customerEmail === "karthik@customer.example"
-      ),
-    [tickets]
+      currentUser
+        ? tickets.filter(
+            (tk) =>
+              tk.customerId === currentUser.id ||
+              tk.customerEmail === currentUser.email
+          )
+        : [],
+    [tickets, currentUser]
   );
 
   const openCount = myTickets.filter(
