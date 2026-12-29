@@ -75,21 +75,20 @@ export default function RegisterPage() {
   ];
 
   const onSubmit = async (data: FormValues) => {
-    await new Promise((r) => setTimeout(r, 200));
+    await new Promise((r) => setTimeout(r, 150));
     if (data.flow === "customer") {
-      loginUser(data.email, data.name, "customer", undefined, false);
+      loginUser(data.email, data.name, "customer");
       router.push("/portal");
     } else if (data.flow === "create_company") {
       loginUser(
         data.email,
         data.name,
         "admin",
-        data.companyName?.trim() || "New Company",
-        false
+        data.companyName?.trim() || "Workspace"
       );
       router.push("/admin");
     } else {
-      loginUser(data.email, data.name, "agent", undefined, false);
+      loginUser(data.email, data.name, "agent");
       router.push("/admin");
     }
   };
